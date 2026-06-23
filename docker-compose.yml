@@ -3,14 +3,9 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-    container_name: odoo19-app
     restart: unless-stopped
     ports:
-      - "7000:8069"
-    networks:
-      - dokploy-network
-    volumes:
-      - odoo-data:/var/lib/odoo
+      - "8069"
     environment:
       DB_HOST: ${DB_HOST}
       DB_PORT: ${DB_PORT:-5432}
@@ -18,6 +13,11 @@ services:
       DB_USER: ${DB_USER:-odoo}
       DB_PASSWORD: ${DB_PASSWORD}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+      LIST_DB: ${LIST_DB:-True}
+    volumes:
+      - odoo-data:/opt/odoo/.local/share/Odoo
+    networks:
+      - dokploy-network
 
 volumes:
   odoo-data:
@@ -25,4 +25,3 @@ volumes:
 networks:
   dokploy-network:
     external: true
-    name: dokploy-network
