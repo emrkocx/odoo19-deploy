@@ -1,0 +1,629 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="ttf_template_v3">
+        <t t-set="doc_title" t-value="'TEKLİF TALEP FORMU'"/>
+        <t t-set="document_reference_type" t-value="'TTF'"/>
+        <t t-set="lead_intro_line" t-value="'Ekteki dosyada detayları belirtilen ürün/hizmet kalemleri için fiyat teklifini rica ederiz.'"/>
+        <t t-set="lead_second_line" t-value="''"/>
+        <t t-set="terms_head_text" t-value="'TEKLİF TALEP ŞARTLARI'"/>
+        <t t-set="delivery_time_label" t-value="'2. TALEP EDİLEN TESLİM SÜRESİ (GÜN)'"/>
+        <t t-set="special_terms_label" t-value="'8. TEKLİF TALEBİ ÖZEL ŞARTLARI'"/>
+        <t t-call="coflow_crm_rfq_products_v19.ttf_template"/>
+    </template>
+
+    <template id="sf_template_v1">
+        <t t-set="doc_title" t-value="'SİPARİŞ FORMU'"/>
+        <t t-set="document_reference_type" t-value="'TSF'"/>
+        <t t-set="lead_intro_line" t-value="'Aşağıda detayları belirtilen ürün/hizmet kalemleri için siparişimiz onaylanmıştır.'"/>
+        <t t-set="lead_second_line" t-value="'Söz konusu siparişin, formda yer alan teknik şartlara, teslimat takvimine uygun olarak işleme alınmasını ve bu formun onaylanarak tarafımıza iletilmesini rica ederiz.'"/>
+        <t t-set="terms_head_text" t-value="'SİPARİŞ ŞARTLARI'"/>
+        <t t-set="delivery_time_label" t-value="'2. TESLİM SÜRESİ (GÜN)'"/>
+        <t t-set="special_terms_label" t-value="'8. SİPARİŞ ÖZEL ŞARTLARI'"/>
+        <t t-call="coflow_crm_rfq_products_v19.ttf_template"/>
+    </template>
+
+    <template id="sf_template">
+        <t t-call="coflow_crm_rfq_products_v19.sf_template_v1"/>
+    </template>
+
+    <template id="ttf_template">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-set="order_date_raw" t-value="o.date_order.date() if o.date_order else (o.create_date.date() if o.create_date else False)"/>
+                <t t-set="order_date" t-value="order_date_raw and order_date_raw.strftime('%d-%m-%Y') or ''"/>
+                <t t-set="tt_no" t-value="document_reference_type == 'TSF' and o._get_tsf_reference_name() or o._get_ttf_reference_name()"/>
+                <t t-set="doc_no" t-value="(o.partner_ref or o.name or '')"/>
+                <t t-set="supplier_name" t-value="o.partner_id.name or ''"/>
+                <t t-set="supplier_contact_name" t-value="supplier_name"/>
+                <t t-set="all_line_items" t-value="o.order_line.filtered_domain([('display_type', '=', False)])"/>
+                <t t-set="green_line_items" t-value="all_line_items.filtered(lambda line: line.crm_sale_confirmed_state)"/>
+                <t t-set="line_items" t-value="document_reference_type == 'TSF' and green_line_items or all_line_items"/>
+                <t t-set="has_priced_line" t-value="any((abs(((line.product_qty if 'product_qty' in line._fields else line.product_uom_qty) or 0.0)) &gt;= 1e-9) and (abs(((line.line_price_unit if 'line_price_unit' in line._fields else line.price_unit) or 0.0)) &gt;= 1e-9) for line in line_items)"/>
+                <t t-set="report_currency" t-value="line_items and (line_items[0].line_currency_id if 'line_currency_id' in line_items[0]._fields and line_items[0].line_currency_id else o.currency_id) or o.currency_id"/>
+                <t t-set="report_currency_symbol" t-value="(report_currency and report_currency.symbol) or ''"/>
+                <t t-set="amount_untaxed_doc" t-value="0.0"/>
+                <t t-set="amount_total_doc" t-value="0.0"/>
+                <t t-set="tax_rate_amounts" t-value="{}"/>
+                <t t-set="has_discount" t-value="False"/>
+                <t t-set="discount_total_doc" t-value="0.0"/>
+                <t t-call="coflow_crm_rfq_products_v19.external_layout_footer_only">
+                <div class="page">
+                    <meta charset="utf-8"/>
+                    <style type="text/css">
+                        @font-face {
+                            font-family: 'TTFDejaVu';
+                            src: local('DejaVu Sans');
+                            font-weight: normal;
+                            font-style: normal;
+                        }
+                        @font-face {
+                            font-family: 'TTFDejaVu';
+                            src: local('DejaVu Sans Bold');
+                            font-weight: 700;
+                            font-style: normal;
+                        }
+                        .ttf-wrap {
+                            font-family: 'Times New Roman', 'TTFDejaVu', 'DejaVu Sans', serif;
+                            color: #111;
+                            width: 100%;
+                            margin: 0;
+                            padding: 2mm 0 0;
+                            font-size: 12px;
+                            line-height: 1.25;
+                            box-sizing: border-box;
+                        }
+                        .top {
+                            width: 100%;
+                            margin-bottom: 5mm;
+                        }
+                        .top-head {
+                            position: relative;
+                            text-align: center;
+                            margin-top: 0;
+                            margin-bottom: 2mm;
+                            min-height: 18mm;
+                        }
+                        .head-logo {
+                            position: absolute;
+                            left: 0;
+                            top: 0;
+                            text-align: left;
+                            width: 34mm;
+                        }
+                        .top-body {
+                            width: 100%;
+                            overflow: hidden;
+                        }
+                        .top-right {
+                            width: 50%;
+                            float: right;
+                            text-align: right;
+                            min-height: 18mm;
+                        }
+                        .logo {
+                            max-width: 34mm;
+                            max-height: 18mm;
+                        }
+                        .title {
+                            text-align: center;
+                            font-size: 23px;
+                            font-weight: 700;
+                            margin: 0;
+                        }
+                        .meta {
+                            display: inline-block;
+                            width: 54mm;
+                            margin-left: auto;
+                            text-align: left;
+                        }
+                        .meta-row {
+                            display: table;
+                            width: 100%;
+                            table-layout: fixed;
+                            font-size: 10.5px;
+                            padding: 0.7mm 0;
+                            white-space: nowrap;
+                        }
+                        .meta-label, .meta-sep, .meta-val {
+                            display: table-cell;
+                            vertical-align: top;
+                        }
+                        .meta-label {
+                            width: 14mm;
+                            font-weight: 700;
+                            text-align: left;
+                        }
+                        .meta-sep {
+                            width: 3mm;
+                            font-weight: 700;
+                            text-align: center;
+                        }
+                        .meta-val {
+                            width: auto;
+                            text-align: left;
+                            white-space: nowrap;
+                            word-break: normal;
+                            overflow: visible;
+                        }
+                        .meta-val-ttf {
+                            font-size: 9.2px;
+                            letter-spacing: -0.1px;
+                        }
+                        .lead {
+                            margin: 1mm 0 2.4mm;
+                            font-size: 13px;
+                        }
+                        .lead div {
+                            margin: 1.2mm 0;
+                        }
+                        .ttf-grid {
+                            width: 100%;
+                            border-collapse: collapse;
+                            table-layout: fixed;
+                            border: 1px solid #7a7a7a;
+                        }
+                        .ttf-grid thead,
+                        .ttf-grid tbody {
+                            width: 100%;
+                        }
+                        .ttf-grid tbody {
+                            display: table-row-group;
+                        }
+                        .ttf-grid tr {
+                            width: 100%;
+                        }
+                        .ttf-grid td, .ttf-grid th {
+                            border: 1px solid #7a7a7a;
+                            padding: 1.1mm 0.8mm;
+                            vertical-align: middle;
+                            font-size: 9px;
+                        }
+                        .ttf-grid th {
+                            text-align: center;
+                            font-size: 8px;
+                            font-weight: 700;
+                        }
+                        .c {
+                            text-align: center;
+                        }
+                        .r {
+                            text-align: right;
+                        }
+                        .b {
+                            font-weight: 700;
+                        }
+                        .line {
+                            white-space: pre-wrap;
+                            word-break: break-word;
+                            line-height: 1.2;
+                        }
+                        .line-item-name {
+                            white-space: normal;
+                            overflow-wrap: anywhere;
+                            word-break: break-word;
+                            line-height: 1.2;
+                        }
+                        .line-item-desc {
+                            white-space: normal;
+                            overflow-wrap: anywhere;
+                            word-break: break-word;
+                            line-height: 1.5;
+                            font-size: 13px;
+                        }
+                        .code-nowrap {
+                            white-space: nowrap;
+                        }
+                        .num-nowrap {
+                            white-space: nowrap;
+                        }
+                        .line-row td {
+                            height: auto;
+                            vertical-align: top;
+                        }
+                        .ttf-totals-wrap {
+                            margin-top: 3mm;
+                            text-align: right;
+                            font-size: 11px;
+                            line-height: 1.35;
+                        }
+                        .ttf-totals-row {
+                            margin: 0.8mm 0;
+                        }
+                        .ttf-totals-label-strong {
+                            font-weight: 700;
+                        }
+                        .section-title {
+                            text-align: center;
+                            font-weight: 700;
+                            font-size: 34px;
+                            margin: 1.8mm 0 1.1mm;
+                        }
+                        .terms-head {
+                            text-align: left;
+                            font-size: 13px;
+                            font-weight: 700;
+                            padding-left: 2.4mm !important;
+                        }
+                        .terms td {
+                            font-size: 11px;
+                            padding-top: 2mm;
+                            padding-bottom: 2mm;
+                        }
+                        .note-box {
+                            border: 1px solid #7a7a7a;
+                            border-bottom: 0;
+                            margin-top: 7mm;
+                            padding: 3mm 2.4mm 2.6mm;
+                        }
+                        .note-title {
+                            text-align: center;
+                            font-size: 15px;
+                            font-weight: 700;
+                            margin-bottom: 2.1mm;
+                        }
+                        .note-text {
+                            font-size: 12px;
+                            line-height: 1.3;
+                        }
+                        .sign td {
+                            text-align: center;
+                        }
+                        .ttf-approval-sign {
+                            page-break-inside: avoid;
+                            break-inside: avoid-page;
+                            margin-top: 0;
+                        }
+                        .ttf-sign-section {
+                            width: 100%;
+                            margin-top: 0;
+                        }
+                        .ttf-next-page-head {
+                            width: 100%;
+                            display: table;
+                            table-layout: fixed;
+                            margin: 0 0 5mm;
+                            page-break-after: avoid;
+                            break-after: avoid-page;
+                        }
+                        .ttf-next-page-left {
+                            display: table-cell;
+                            width: 40%;
+                            text-align: left;
+                            vertical-align: top;
+                        }
+                        .ttf-next-page-right {
+                            display: table-cell;
+                            width: 60%;
+                            text-align: right;
+                            vertical-align: top;
+                            font-size: 12px;
+                            line-height: 1.35;
+                        }
+                        .ttf-next-meta {
+                            width: 54mm;
+                            margin-left: auto;
+                            margin-right: 0;
+                            border: 0 !important;
+                            outline: 0 !important;
+                            box-shadow: none !important;
+                            background: transparent !important;
+                            text-align: left;
+                        }
+                        .ttf-next-row {
+                            display: block;
+                            width: 100%;
+                            white-space: nowrap;
+                            text-align: left;
+                        }
+                        .ttf-next-meta .ttf-next-label,
+                        .ttf-next-meta .ttf-next-sep,
+                        .ttf-next-meta .ttf-next-value {
+                            display: inline-block;
+                            border: 0 !important;
+                            background: transparent !important;
+                            box-shadow: none !important;
+                            vertical-align: top;
+                            white-space: nowrap;
+                            font-size: 12px;
+                            line-height: 1.35;
+                        }
+                        .ttf-next-page-logo {
+                            max-width: 34mm;
+                            max-height: 18mm;
+                        }
+                        .ttf-next-page-after {
+                            clear: both;
+                            height: 0;
+                        }
+                        .ttf-next-label {
+                            width: 14mm;
+                            font-weight: 700;
+                            text-align: left;
+                        }
+                        .ttf-next-sep {
+                            width: 3mm;
+                            font-weight: 700;
+                            text-align: center;
+                        }
+                        .ttf-next-value {
+                            text-align: left;
+                            white-space: nowrap;
+                        }
+                        .ttf-next-value-doc {
+                            font-size: 9.2px;
+                            letter-spacing: -0.1px;
+                        }
+                        .sign-head td {
+                            font-weight: 700;
+                            font-size: 12px;
+                            padding-top: 2.4mm;
+                            padding-bottom: 2.4mm;
+                        }
+                        .sign-body td {
+                            height: 24mm;
+                            font-size: 12px;
+                            vertical-align: middle;
+                        }
+                        .foot {
+                            margin-top: 7mm;
+                            font-size: 10px;
+                            line-height: 1.35;
+                        }
+                    </style>
+                    <div class="ttf-wrap">
+                        <div class="top">
+                            <div class="top-head">
+                                <div class="head-logo">
+                                    <img t-if="o.company_id.logo" t-att-src="image_data_uri(o.company_id.logo)" class="logo"/>
+                                </div>
+                                <div class="title"><t t-esc="doc_title or 'TEKLİF TALEP FORMU'"/></div>
+                            </div>
+                            <div class="top-body">
+                                <div class="top-right">
+                                    <div class="meta">
+                                        <div class="meta-row">
+                                            <span class="meta-label">Tarih</span>
+                                            <span class="meta-sep">:</span>
+                                            <span class="meta-val"><span t-esc="order_date"/></span>
+                                        </div>
+                                       
+                                        <div class="meta-row">
+                                            <span class="meta-label">Belge No</span>
+                                            <span class="meta-sep">:</span>
+                                            <span class="meta-val meta-val-ttf"><span t-esc="tt_no"/></span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="lead">
+                            <div>Sayın <span t-esc="supplier_contact_name"/></div>
+                             <br/>
+                            <div><t t-esc="lead_intro_line or 'Ekteki dosyada detayları belirtilen ürün/hizmet kalemleri için fiyat teklifini rica ederiz.'"/></div>
+                            <div t-if="lead_second_line"><t t-esc="lead_second_line"/></div>
+                            <div>İyi çalışmalar dileriz.</div>
+                            <div>Saygılarımızla,</div>
+                        </div>
+
+                        <table class="ttf-grid">
+                            <colgroup>
+                                <col style="width: 3.5%"/>   <!-- Sıra No -->
+                                <col style="width: 8%"/>   <!-- Ürün Kodu -->
+                                <col style="width: 8%"/>   <!-- Ürün Adı -->
+                                <col style="width: 31%"/>  <!-- Açıklama -->
+                                <col style="width: 8%"/>   <!-- Miktar -->
+                                <col style="width: 10%"/>  <!-- Birim Fiyat -->
+                                <col style="width: 12%"/>  <!-- KDV Hariç Tutar -->
+                                <col style="width: 5%"/>   <!-- KDV Oranı -->
+                                <col style="width: 9%"/>   <!-- Toplam Tutar -->
+                                <col style="width: 5.5%"/>   <!-- İndirim % -->
+                            </colgroup>
+                            <thead>
+                                <tr>
+                                    <th>Sıra No</th>
+                                    <th>Ürün Kodu</th>
+                                    <th>Ürün Adı</th>
+                                    <th>Açıklama</th>
+                                    <th>Miktar</th>
+                                    <th>Birim Fiyat</th>
+                                    <th>KDV Hariç Tutar</th>
+                                    <th>KDV Oranı</th>
+                                    <th>Toplam Tutar</th>
+                                    <th>İndirim %</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr class="line-row" t-foreach="line_items" t-as="line">
+                                    <t t-set="line_currency" t-value="line.line_currency_id if 'line_currency_id' in line._fields and line.line_currency_id else o.currency_id"/>
+                                    <t t-set="line_qty" t-value="line.product_qty if 'product_qty' in line._fields else line.product_uom_qty"/>
+                                    <t t-set="line_has_qty" t-value="abs(line_qty or 0.0) &gt;= 1e-9"/>
+                                    <t t-set="line_unit_price" t-value="line.line_price_unit if 'line_price_unit' in line._fields else line.price_unit"/>
+                                    <t t-set="line_discount" t-value="'discount' in line._fields and (line.discount or 0.0) or 0.0"/>
+                                    <t t-set="effective_unit_price" t-value="(line_unit_price or 0.0) * (1 - (line_discount / 100.0))"/>
+                                    <t t-set="line_taxes" t-value="line.tax_id if 'tax_id' in line._fields else line.tax_ids"/>
+                                    <t t-set="line_has_unit_price" t-value="line_has_qty and abs((line_unit_price or 0.0)) &gt;= 1e-9"/>
+                                    <t t-set="line_tax_data" t-value="line_taxes.compute_all(effective_unit_price, currency=line_currency, quantity=line_qty or 0.0, product=line.product_id, partner=o.partner_id)"/>
+                                    <t t-set="line_gross_tax_data" t-value="line_taxes.compute_all(line_unit_price or 0.0, currency=line_currency, quantity=line_qty or 0.0, product=line.product_id, partner=o.partner_id)"/>
+                                    <t t-set="line_display_subtotal_doc" t-value="(line_gross_tax_data.get('total_excluded') if line_gross_tax_data else 0.0) if document_reference_type in ('TTF', 'TSF') else (line_tax_data.get('total_excluded') if line_tax_data else 0.0)"/>
+                                    <t t-set="line_display_total_doc" t-value="(line_gross_tax_data.get('total_included') if line_gross_tax_data else 0.0) if document_reference_type in ('TTF', 'TSF') else (line_tax_data.get('total_included') if line_tax_data else 0.0)"/>
+                                    <t t-foreach="line_tax_data.get('taxes', [])" t-as="tx">
+                                        <t t-set="tax_obj" t-value="env['account.tax'].browse(tx.get('id'))"/>
+                                        <t t-set="rate_key" t-value="'{:,.2f}'.format(tax_obj.amount or 0.0).replace(',', 'X').replace('.', ',').replace('X', '.') + '%'"/>
+                                        <t t-set="tax_rate_amounts" t-value="dict(tax_rate_amounts, **{rate_key: tax_rate_amounts.get(rate_key, 0.0) + (tx.get('amount') or 0.0)})"/>
+                                    </t>
+                                    <t t-if="line_discount &gt; 0.0">
+                                        <t t-set="has_discount" t-value="True"/>
+                                        <t t-set="discount_total_doc" t-value="discount_total_doc + ((line_unit_price or 0.0) * (line_qty or 0.0) * (line_discount / 100.0))"/>
+                                    </t>
+                                    <t t-set="line_subtotal_doc" t-value="line_tax_data['total_excluded']"/>
+                                    <t t-set="line_total_doc" t-value="line_tax_data['total_included']"/>
+                                    <t t-set="amount_untaxed_doc" t-value="amount_untaxed_doc + (line_subtotal_doc or 0.0)"/>
+                                    <t t-set="amount_total_doc" t-value="amount_total_doc + (line_total_doc or 0.0)"/>
+                                    <td class="c code-nowrap"><span t-esc="line_index + 1"/></td>
+                                    <td class="c code-nowrap"><span t-esc="line.product_id.default_code or ''"/></td>
+                                    <td class="line-item-name"><span t-esc="line.product_id.name or ''"/></td>
+                                    <td class="line-item-desc"><span t-esc="line.ttf_description if 'ttf_description' in line._fields else (line.product_id.description_purchase or line.product_id.product_tmpl_id.description_purchase or '')"/></td>
+                                    <td class="r num-nowrap">
+                                        <t t-if="line_has_qty">
+                                            <span t-esc="'{:,.2f}'.format(line_qty or 0.0).replace(',', 'X').replace('.', ',').replace('X', '.')"/>
+                                            <t t-set="line_uom_name" t-value="line.product_uom.name if 'product_uom' in line._fields else (line.product_uom_id.name if 'product_uom_id' in line._fields and line.product_uom_id else '')"/>
+                                            <t t-if="line_uom_name"> <span t-esc="line_uom_name"/></t>
+                                        </t>
+                                    </td>
+                                    <t t-if="not line_has_unit_price">
+                                        <td class="r">&#160;</td>
+                                        <td class="r">&#160;</td>
+                                        <td class="r">&#160;</td>
+                                        <td class="r">&#160;</td>
+                                        <td class="r">&#160;</td>
+                                    </t>
+                                    <t t-else="">
+                                        <td class="r num-nowrap">
+                                            <span t-esc="'{:,.3f}'.format(line_unit_price or 0.0).replace(',', 'X').replace('.', ',').replace('X', '.')"/>
+                                            <t t-if="line_currency and line_currency.symbol"> <span t-esc="line_currency.symbol"/></t>
+                                        </td>
+                                        <td class="r num-nowrap">
+                                            <span t-esc="'{:,.3f}'.format(line_display_subtotal_doc or 0.0).replace(',', 'X').replace('.', ',').replace('X', '.')"/>
+                                            <t t-if="line_currency and line_currency.symbol"> <span t-esc="line_currency.symbol"/></t>
+                                        </td>
+                                        <td class="r num-nowrap">
+                                            <span t-esc="', '.join(['{:,.2f}'.format(t.amount).replace(',', 'X').replace('.', ',').replace('X', '.') + '%' for t in line_taxes if abs((t.amount or 0.0)) &gt;= 1e-9]) or '-'"/>
+                                        </td>
+                                        <td class="r">
+                                            <span t-esc="'{:,.3f}'.format(line_display_total_doc or 0.0).replace(',', 'X').replace('.', ',').replace('X', '.')"/>
+                                            <t t-if="line_currency and line_currency.symbol"> <span t-esc="line_currency.symbol"/></t>
+                                        </td>
+                                        <td class="r num-nowrap">
+                                            <span t-esc="('discount' in line._fields and (line.discount or 0.0) &gt; 0.0) and ('{:,.0f}'.format(line.discount or 0.0).replace(',', 'X').replace('.', ',').replace('X', '.')) or '-'"/>
+                                        </td>
+                                    </t>
+                                </tr>
+                                <tr class="line-row" t-if="not line_items">
+                                    <td class="c"></td><td class="c"></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <div class="ttf-totals-wrap" t-if="has_priced_line">
+                            <div class="ttf-totals-row">
+                                <span class="ttf-totals-label-strong">KDV Hariç Toplam: </span>
+                                <span t-esc="'{:,.3f}'.format(has_discount and (amount_untaxed_doc + discount_total_doc) or amount_untaxed_doc).replace(',', 'X').replace('.', ',').replace('X', '.')"/>
+                                <t t-if="report_currency_symbol"> <span t-esc="report_currency_symbol"/></t>
+                            </div>
+                            <div class="ttf-totals-row" t-if="has_discount">
+                                <span>İndirim: </span>
+                                <span t-esc="'{:,.3f}'.format(discount_total_doc or 0.0).replace(',', 'X').replace('.', ',').replace('X', '.')"/>
+                                <t t-if="report_currency_symbol"> <span t-esc="report_currency_symbol"/></t>
+                            </div>
+                            <div class="ttf-totals-row" t-if="has_discount">
+                                <span>Vergi Hariç Net Tutar: </span>
+                                <span t-esc="'{:,.3f}'.format(amount_untaxed_doc or 0.0).replace(',', 'X').replace('.', ',').replace('X', '.')"/>
+                                <t t-if="report_currency_symbol"> <span t-esc="report_currency_symbol"/></t>
+                            </div>
+                            <div class="ttf-totals-row" t-foreach="sorted(tax_rate_amounts.items())" t-as="tax_item" t-if="abs(tax_item[1] or 0.0) &gt;= 1e-9">
+                                <span t-esc="'KDV Oranı (' + tax_item[0] + '): '"/>
+                                <span t-esc="'{:,.3f}'.format(tax_item[1] or 0.0).replace(',', 'X').replace('.', ',').replace('X', '.')"/>
+                                <t t-if="report_currency_symbol"> <span t-esc="report_currency_symbol"/></t>
+                            </div>
+                            <div class="ttf-totals-row">
+                                <span class="ttf-totals-label-strong">KDV Dahil Toplam: </span>
+                                <span t-esc="'{:,.3f}'.format(amount_total_doc or 0.0).replace(',', 'X').replace('.', ',').replace('X', '.')"/>
+                                <t t-if="report_currency_symbol"> <span t-esc="report_currency_symbol"/></t>
+                            </div>
+                        </div>
+
+                        <table class="ttf-grid terms" style="margin-top: 6mm;">
+                            <colgroup>
+                                <col style="width: 50%"/>
+                                <col style="width: 50%"/>
+                            </colgroup>
+                            <tbody>
+                                <tr>
+                                    <td class="terms-head"><t t-esc="terms_head_text or 'TEKLİF TALEP ŞARTLARI'"/></td>
+                                    <td></td>
+                                </tr>
+                                <tr><td>1. ÖDEME ŞEKLİ</td><td><span t-esc="o.purchase_payment_term_id.name or ''"/></td></tr>
+                                <tr><td><t t-esc="delivery_time_label or '2. TESLİM SÜRESİ (GÜN)'"/></td><td><span t-esc="o.purchase_delivery_time_days if o.purchase_delivery_time_days else ''"/></td></tr>
+                                <tr><td>3. TESLİM ŞEKLİ</td><td><span t-esc="dict(o._fields['purchase_delivery_method'].selection).get(o.purchase_delivery_method, '')"/></td></tr>
+                                <tr><td>4. TESLİM YERİ</td><td><span t-esc="o.purchase_delivery_location or ''"/></td></tr>
+                                <tr><td>5. NAKLİYE DURUMU</td><td><span t-esc="'DAHİL' if ('purchase_transportation_included' in o._fields and o.purchase_transportation_included) else 'NAKLİYE HARİÇTİR.'"/></td></tr>
+                                <tr><td>6. AVANS DURUMU</td><td><t t-if="o.purchase_advance_rate"><span t-esc="o.purchase_advance_rate"/>%</t></td></tr>
+                                <tr><td>7. MONTAJ</td><td><span t-esc="'GEREKLİ' if o.purchase_installation_required else 'Montaj Yoktur'"/></td></tr>
+                                <tr><td><t t-esc="special_terms_label or '8. TEKLİF TALEBİ ÖZEL ŞARTLARI'"/></td><td class="line"><span t-esc="o.purchase_special_order_terms or o.purchase_terms or ''"/></td></tr>
+                                <tr><td>9. TEDARİKÇİ ÖNERİLEN TESLİM TARİHİ</td><td><span t-field="o.date_planned" t-options='{"widget": "date"}'/></td></tr>
+                            </tbody>
+                        </table>
+
+                        <!-- 2. sayfa tahmini:
+                             İmza bloğu page-break-inside:avoid olduğu için, ilk sayfada kalan alan yetersizse komple 2. sayfaya geçer.
+                             Aşağıdaki hesap, imza bloğu öncesi içeriğin yaklaşık yüksekliğini mm bazında tahmin eder. -->
+                        <t t-set="ttf_line_est_mm"
+                           t-value="sum(6 + (((len((line.product_id.name or '') or '') + len((line.ttf_description if 'ttf_description' in line._fields else (line.product_id.description_purchase or line.product_id.product_tmpl_id.description_purchase or '')) or '')) // 55) * 2) for line in line_items)"/>
+                        <t t-set="ttf_terms_est_mm" t-value="52 + ((len(o.purchase_special_order_terms or o.purchase_terms or '') // 80) * 3)"/>
+                        <t t-set="ttf_totals_est_mm" t-value="has_priced_line and (12 + 8 + (len(tax_rate_amounts) * 4)) or 0"/>
+                        <t t-set="ttf_fixed_est_mm" t-value="72"/>
+                        <t t-set="ttf_used_before_sign_mm" t-value="ttf_fixed_est_mm + ttf_line_est_mm + ttf_totals_est_mm + ttf_terms_est_mm"/>
+                        <!-- Tek sayfalık belgelerde alttaki imza bölümünün üstüne ikinci header gelmemesi için
+                             eşik daha güvenli bir seviyeye çekildi. -->
+                        <t t-set="ttf_needs_page2" t-value="ttf_used_before_sign_mm &gt; 190"/>
+
+                        <div class="ttf-approval-sign">
+                            <div class="ttf-sign-section" t-if="ttf_needs_page2">
+                                <div class="ttf-next-page-head">
+                                    <div class="ttf-next-page-left">
+                                        <img t-if="o.company_id.logo" t-att-src="image_data_uri(o.company_id.logo)" class="ttf-next-page-logo"/>
+                                    </div>
+                                    <div class="ttf-next-page-right">
+                                        <div class="ttf-next-meta" style="border: 0 !important; outline: 0 !important; box-shadow: none !important; background: transparent !important;">
+                                            <div class="ttf-next-row">
+                                                <span class="ttf-next-label">Tarih</span>
+                                                <span class="ttf-next-sep">:</span>
+                                                <span class="ttf-next-value"><span t-esc="order_date"/></span>
+                                            </div>
+                                            <div class="ttf-next-row">
+                                                <span class="ttf-next-label">Belge No</span>
+                                                <span class="ttf-next-sep">:</span>
+                                                <span class="ttf-next-value ttf-next-value-doc"><span t-esc="tt_no"/></span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="ttf-next-page-after"/>
+                            </div>
+
+                            <div class="note-box">
+                                <div class="note-title">AŞAĞIDAKİ BÖLÜM SİPARİŞ DURUMUNDA TEDARİKÇİ VE MÜŞTERİ TARAFINDAN İMZALANIR</div>
+                                <div class="note-text">
+                                    Yukarıda fiyat teklifi verilen iş kalemleri MÜŞTERİ tarafından sipariş verilmiş olup,
+                                    ekte bulunan "GENEL TEDARİK SÖZLEŞMESİ" ve "TEKNİK ŞARTNAME" hükümleri doğrultusunda
+                                    taraflarca ......./......./............ tarihinde imza altına alınmıştır.
+                                </div>
+                            </div>
+
+                            <table class="ttf-grid sign" style="border-top: 0;">
+                                <colgroup>
+                                    <col style="width: 50%"/>
+                                    <col style="width: 50%"/>
+                                </colgroup>
+                                <tbody>
+                                    <tr class="sign-head">
+                                        <td>MÜŞTERİ ADI:</td>
+                                        <td>TEDARİKÇİ ADI:</td>
+                                    </tr>
+                                    <tr class="sign-body">
+                                        <td><span t-esc="o.company_id.name or ''"/></td>
+                                        <td><span t-esc="supplier_name"/></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                    </div>
+
+                </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+</odoo>

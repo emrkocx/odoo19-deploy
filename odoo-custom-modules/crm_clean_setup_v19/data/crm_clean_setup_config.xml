@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="0">
+        <function model="crm.lead" name="_crm_clean_setup_refresh_configuration"/>
+    </data>
+</odoo>

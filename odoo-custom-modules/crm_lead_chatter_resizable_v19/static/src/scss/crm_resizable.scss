@@ -1,0 +1,99 @@
+// ── Resize handle ──────────────────────────────────────────────────────────────
+.crm_resizable_active {
+    // Needed so the absolutely-positioned toggle button is relative to this container
+    position: relative;
+}
+
+.crm_resize_handle {
+    flex: 0 0 8px;
+    width: 8px;
+    cursor: col-resize;
+    user-select: none;
+    touch-action: none;
+    background: linear-gradient(
+        to right,
+        transparent 0,
+        transparent 2px,
+        var(--border-color, #d8dadd) 2px,
+        var(--border-color, #d8dadd) 3px,
+        transparent 3px,
+        transparent 5px,
+        var(--border-color, #d8dadd) 5px,
+        var(--border-color, #d8dadd) 6px,
+        transparent 6px
+    );
+    transition: background-color 120ms ease;
+
+    &:hover,
+    &:focus {
+        background-color: rgba(0, 0, 0, 0.04);
+        outline: none;
+    }
+}
+
+body.crm_resizable_dragging {
+    cursor: col-resize !important;
+    user-select: none;
+}
+
+// ── Toggle button ──────────────────────────────────────────────────────────────
+// Button is a direct child of .crm_resizable_active, absolutely positioned.
+// In right mode: sits at the left edge of the chatter (just past the handle).
+// In bottom mode: sits at the top-right of the container.
+
+.crm_resizable_active > .crm_chatter_toggle_btn {
+    position: absolute;
+    top: 6px;
+    left: calc(var(--crm-left-width, 65%) + 8px + 4px);
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    border: 1px solid var(--border-color, #d8dadd);
+    border-radius: 6px;
+    background: var(--o-view-background-color, #fff);
+    color: #6c757d;
+    cursor: pointer;
+    opacity: 0.85;
+    transition: opacity 120ms, background 120ms;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
+
+    &:hover {
+        opacity: 1;
+        background: #f0f0f0;
+        color: #333;
+    }
+
+    i {
+        font-size: 13px;
+        pointer-events: none;
+    }
+}
+
+.crm_resizable_active.crm_chatter_bottom > .crm_chatter_toggle_btn {
+    left: auto;
+    right: 8px;
+    top: 6px;
+}
+
+// ── Activity ordering (keep thread above planned activities in right pane) ─────
+.crm_resizable_layout .o-mail-Chatter-content {
+    > .o-mail-Thread,
+    > .o-mail-SearchMessageResult {
+        order: 20;
+    }
+
+    > .o-mail-ActivityList {
+        order: 30;
+    }
+}
+
+// ── Responsive: hide handle and make full-width on narrow screens ──────────────
+@media (max-width: 1200px) {
+    .crm_resize_handle {
+        display: none !important;
+    }
+}

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="crm_lead_view_form_chatter_resizable" model="ir.ui.view">
+        <field name="name">crm.lead.form.chatter.resizable</field>
+        <field name="model">crm.lead</field>
+        <field name="inherit_id" ref="crm.crm_lead_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form" position="attributes">
+                <attribute name="class" add="crm_resizable_layout" separator=" "/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="purchase_order_view_form_chatter_resizable" model="ir.ui.view">
+        <field name="name">purchase.order.form.chatter.resizable</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="purchase.purchase_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form" position="attributes">
+                <attribute name="class" add="crm_resizable_layout" separator=" "/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="sale_order_view_form_chatter_resizable" model="ir.ui.view">
+        <field name="name">sale.order.form.chatter.resizable</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form" position="attributes">
+                <attribute name="class" add="crm_resizable_layout" separator=" "/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_currency_rate_live_dashboard_form" model="ir.ui.view">
+        <field name="name">currency.rate.live.dashboard.form</field>
+        <field name="model">currency.rate.live.dashboard</field>
+        <field name="arch" type="xml">
+            <form string="Live Currency Rates" create="0" edit="1" delete="0">
+                <header>
+                    <button name="action_update_now" type="object" string="Update now" class="btn-primary"/>
+                    <button name="action_backfill_tcmb_effective" type="object" string="Backfill TCMB Efektif" class="btn-secondary"/>
+                    <button name="action_open_all_rates" type="object" string="All Rates" class="btn-secondary"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="company_id" options="{'no_open': True}"/>
+                            <field name="currency_provider"/>
+                            <field name="currency_interval_unit"/>
+                            <field name="currency_next_execution_date"/>
+                        </group>
+                    </group>
+                    <group string="Today's Rates">
+                        <field name="today_rate_ids" nolabel="1">
+                            <list create="0" delete="0" edit="0">
+                                <field name="currency_id"/>
+                                <field name="inverse_company_rate" string="TRY Karşılığı"/>
+                                <field name="name"/>
+                                <field name="company_id"/>
+                            </list>
+                        </field>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_currency_rate_live_dashboard" model="ir.actions.act_window">
+        <field name="name">Live Currency Rates</field>
+        <field name="res_model">currency.rate.live.dashboard</field>
+        <field name="view_mode">form</field>
+        <field name="target">current</field>
+        <field name="context">{'default_company_id': allowed_company_ids and allowed_company_ids[0] or False}</field>
+    </record>
+
+    <menuitem id="menu_currency_rate_live_dashboard"
+              name="Live Currency Rates"
+              parent="account.menu_finance_configuration"
+              action="action_currency_rate_live_dashboard"
+              sequence="6"
+              groups="account.group_account_manager"/>
+</odoo>

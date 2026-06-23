@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- noupdate="0": her -u komutunda XML'den yeniden yazılır → sunucu uyumluluğu garantilenir -->
+    <data noupdate="0">
+    <record id="email_template_edi_purchase_done_selected" model="mail.template">
+        <field name="name">Purchase: Purchase Order (CRM Selected Lines)</field>
+        <field name="model_id" ref="purchase.model_purchase_order"/>
+        <field name="subject">{{ object.x_crm_konu }} - Sipariş (Ref {{ object.name or 'n/a' }})</field>
+        <field name="partner_to" eval="False"/>
+        <field name="use_default_to" eval="True"/>
+        <field name="description">Sent to vendor with selected CRM lines total in email body</field>
+        <field name="body_html" type="html">
+<div style="margin: 0px; padding: 0px;" data-o-mail-quote-container="1" data-oe-version="2.0"><p style="border-radius:0px;border-style:none;box-sizing:border-box;border-left-color:#e4e4e4;border-bottom-color:#e4e4e4;border-right-color:#e4e4e4;border-top-color:#e4e4e4;border-left-width:0px;border-bottom-width:0px;border-right-width:0px;border-top-width:0px;margin: 0px; padding: 0px; font-size: 13px;">Sayın&#160;<font><t t-set="contact_partner" t-value="object.partner_id.child_ids.filtered_domain([('type', '=', 'contact')])[:1]"/><t t-out="object.vendor_contact_id.name or (contact_partner and contact_partner.name) or object.partner_id.name or ''">Brandon Freeman</t>
+        <t t-if="object.partner_id.parent_id">
+            (<t t-out="object.partner_id.parent_id.name or ''">Azure Interior</t>)
+        </t>
+        <br/><br/>
+        Firmamız "İstanbul Gelişim Dış Tic. A.Ş." tarafından onaylanan&#160;<span style="font-weight:bold;" t-out="object.name or ''">P00015</span>
+        <t t-if="object.partner_ref">
+            &#160;<t t-out="object.partner_ref or ''">REF_XXX</t>&#160;</t>&#160;numaralı&#160;<span style="font-weight:bold;" t-out="object._format_tr_currency_amount(object.get_selected_amount_total_for_mail(), object.order_line.filtered('crm_alt_selected_state')[:1].line_currency_id or object.currency_id) or ''">$ 10.00</span>
+        tutarındaki satın alma sipariş formumuz ekte bilgilerinize sunulmuştur.&#160;&#160;
+        <br/><br/>
+        <t t-if="object.date_planned">
+            İlgili ürünlerin en geç <span style="font-weight:bold;" t-out="format_date(object.date_planned) or ''">05/05/2021</span>&#160;&#160;tarihine kadar tarafımıza sevk edilmesini; sipariş onayının, teslimat planının ve ekteki formun kaşeli/imzalı nüshasının tarafımıza iletilmesini rica ederiz.<br/></t></font><t t-if="object.date_planned"><a t-att-href="object.get_acknowledge_url()" target="_blank" href="#" style="border-top-width:0px;border-right-width:0px;border-bottom-width:0px;border-left-width:0px;border-top-color:#008f8c;border-right-color:#008f8c;border-bottom-color:#008f8c;border-left-color:#008f8c;color:#008f8c;text-decoration: none; border-radius: 0px;border-style:none; padding: 0px; margin: 0px; box-sizing: border-box; border-color: #008f8c; border-width: 0px;"><font style="border-radius:0px;border-style:none;padding:0px;margin:0px;box-sizing:border-box;border-left-color:#008f8c;border-bottom-color:#008f8c;border-right-color:#008f8c;border-top-color:#008f8c;border-left-width:0px;border-bottom-width:0px;border-right-width:0px;border-top-width:0px;color: #008f8c;"/></a></t><font><t t-if="not is_html_empty(env.user.signature)" data-o-mail-quote-container="1"><br/><br/>
+            </t></font></p><div data-o-mail-quote="1"><br data-o-mail-quote="1"/><div t-if="not is_html_empty(env.user.signature)" t-raw="env.user.signature" data-o-mail-quote="1"/></div>
+
+        <br data-o-mail-quote="1"/><br data-o-mail-quote="1"/>
+    <p style="border-radius:0px;border-style:none;padding:0px;margin:0px 0 16px 0;box-sizing:border-box;border-left-color:#e4e4e4;border-bottom-color:#e4e4e4;border-right-color:#e4e4e4;border-top-color:#e4e4e4;border-left-width:0px;border-bottom-width:0px;border-right-width:0px;border-top-width:0px;" data-o-mail-quote="1"><br data-o-mail-quote="1"/></p>
+</div>
+        </field>
+        <field name="report_template_ids" eval="[(4, ref('purchase.action_report_purchase_order'))]"/>
+        <field name="auto_delete" eval="True"/>
+    </record>
+
+    <record id="purchase.email_template_edi_purchase_done" model="mail.template">
+        <field name="subject">{{ object.x_crm_konu }}</field>
+        <field name="body_html" type="html">
+<div style="margin: 0px; padding: 0px;">
+    <p style="margin: 0px; padding: 0px; font-size: 13px;">
+        Dear <t t-out="object.partner_id.name or ''">Brandon Freeman</t>
+        <t t-if="object.partner_id.parent_id">
+            (<t t-out="object.partner_id.parent_id.name or ''">Azure Interior</t>)
+        </t>
+        <br/><br/>
+        Here is in attachment a request for quotation <span style="font-weight:bold;" t-out="object.name or ''">P00015</span>
+        <t t-if="object.partner_ref">
+            with reference: <t t-out="object.partner_ref or ''">REF_XXX</t>
+        </t>
+        from <t t-out="object.company_id.name or ''">YourCompany</t>.
+        <br/><br/>
+        If you have any questions, please do not hesitate to contact us.
+        <br/><br/>
+        Best regards,
+        <t t-if="not is_html_empty(env.user.signature)">
+            <br/><br/>
+            <div t-raw="env.user.signature"/>
+        </t>
+    </p>
+</div>
+        </field>
+    </record>
+
+    <record id="purchase.email_template_edi_purchase_reminder" model="mail.template">
+        <field name="body_html" type="html">
+<div style="margin: 0px; padding: 0px;">
+    <p style="margin: 0px; padding: 0px; font-size: 13px;">
+        Dear <t t-out="object.partner_id.name or ''">Brandon Freeman</t>
+        <t t-if="object.partner_id.parent_id">
+            (<t t-out="object.partner_id.parent_id.name or ''">Azure Interior</t>)
+        </t>
+        <br/><br/>
+        Here is a reminder that the delivery of the purchase order <span style="font-weight:bold;" t-out="object.name or ''">P00015</span>
+        <t t-if="object.partner_ref">
+            <span style="font-weight:bold;">(<t t-out="object.partner_ref or ''">REF_XXX</t>)</span>
+        </t>
+        is expected for
+        <t t-if="object.date_planned">
+            <span style="font-weight:bold;" t-out="format_date(object.date_planned) or ''">05/05/2021</span>.
+        </t>
+        <t t-else="">
+            <span style="font-weight:bold;">undefined</span>.
+        </t>
+        Could you please confirm it will be delivered on time?
+        <br/><br/>
+        <a t-att-href="object.get_acknowledge_url()"
+            target="_blank"
+            style="padding: 5px 10px; color: #FFFFFF; text-decoration: none; background-color: #875A7B; border: 1px solid #875A7B; border-radius: 3px">
+            Acknowledge</a>
+        <br/><br/>
+        <div t-if="not is_html_empty(env.user.signature)" t-raw="env.user.signature" data-o-mail-quote="1"/>
+        <br/><br/>
+    </p>
+</div>
+        </field>
+    </record>
+    </data>
+</odoo>

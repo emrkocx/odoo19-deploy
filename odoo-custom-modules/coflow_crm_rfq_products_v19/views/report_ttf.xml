@@ -1,0 +1,474 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_ttf">
+        <t t-call="coflow_crm_rfq_products_v19.report_purchase_order_ttf"/>
+    </template>
+
+    <template id="report_purchase_order_ttf">
+        <t t-call="web.html_container">
+                <t t-foreach="docs" t-as="o">
+                <t t-set="order_date_raw" t-value="o.date_order.date() if o.date_order else (o.create_date.date() if o.create_date else False)"/>
+                <t t-set="order_date" t-value="order_date_raw and order_date_raw.strftime('%d-%m-%Y') or ''"/>
+                <t t-set="stf_no" t-value="o._get_stf_reference_name()"/>
+                <t t-set="partner_contact_name" t-value="o.partner_id.name or ''"/>
+                <t t-call="coflow_crm_rfq_products_v19.external_layout_footer_only">
+                <div class="page ttf-report-page">
+                    <style type="text/css">
+                        .ttf-doc { font-size: 11px; color: #000; padding-bottom: 0; }
+                        .ttf-title { font-size: 24px; font-weight: 700; text-align: center; margin: 8px 0 10px; letter-spacing: 1px; }
+                        .ttf-grid { width: 100%; border-collapse: collapse; table-layout: auto; }
+                        .ttf-grid td, .ttf-grid th { border: 1px solid #000; padding: 3px 4px; vertical-align: top; }
+                        .ttf-grid th { font-weight: 700; text-align: center; }
+                        .ttf-top { width: 100%; overflow: hidden; margin-bottom: 8px; }
+                        .ttf-top-left { width: 18%; float: left; }
+                        .ttf-logo-box { height: 75px; text-align: left; }
+                        .ttf-top-center { width: 40%; float: left; text-align: center; }
+                        .ttf-top-right { width: 34%; float: right; }
+                        .ttf-meta-row { font-size: 12px; padding: 2px 0; white-space: nowrap; }
+                        .ttf-meta-label, .ttf-meta-sep, .ttf-meta-value { display: inline-block; vertical-align: top; }
+                        .ttf-meta-label { width: 32%; font-weight: 700; }
+                        .ttf-meta-sep { width: 8%; text-align: center; }
+                        .ttf-meta-value { width: 60%; white-space: nowrap; text-align: left; font-size: 11px; }
+                        .ttf-sign-box { height: 85px; }
+                        .text-center { text-align: center; }
+                        .text-right { text-align: right; }
+                        .fw-bold { font-weight: 700; }
+                        .small-note { font-size: 10px; line-height: 1.3; }
+                        .line-wrap { white-space: normal; overflow-wrap: anywhere; word-break: break-word; }
+                        .line-item-name { white-space: normal; overflow-wrap: anywhere; word-break: break-word; }
+                        .line-item-desc { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+                        .code-nowrap { white-space: nowrap; }
+                        .num-nowrap { white-space: nowrap; }
+                        .ttf-totals-wrap { margin-top: 8px; text-align: right; font-size: 11px; line-height: 1.35; }
+                        .ttf-totals-row { margin: 3px 0; }
+                        .ttf-totals-label-strong { font-weight: 700; }
+                    </style>
+
+                    <div class="ttf-doc">
+                        <div class="ttf-top">
+                            <div class="ttf-top-left">
+                                <div class="ttf-logo-box">
+                                    <img t-if="o.company_id.logo" t-att-src="image_data_uri(o.company_id.logo)" style="max-height: 70px; max-width: 95%;"/>
+                                </div>
+                            </div>
+                            <div class="ttf-top-center">
+                                <div class="ttf-title">SIPARIS FORMU</div>
+                            </div>
+                            <div class="ttf-top-right">
+                                <div class="ttf-meta-row"><span class="ttf-meta-label">Tarih</span><span class="ttf-meta-sep">:</span><span class="ttf-meta-value"><span t-esc="order_date"/></span></div>
+                                <div class="ttf-meta-row"><span class="ttf-meta-label">Sayfa No</span><span class="ttf-meta-sep">:</span><span class="ttf-meta-value"><t t-if="report_type == 'html'">1/1</t><t t-else=""><span class="coflow-page"/>/<span class="coflow-topage"/></t></span></div>
+                                <div class="ttf-meta-row"><span class="ttf-meta-label">Belge No</span><span class="ttf-meta-sep">:</span><span class="ttf-meta-value"><span t-esc="stf_no"/></span></div>
+                            </div>
+                        </div>
+                        <div style="clear: both;"></div>
+
+                        <div style="margin: 8px 0 10px;">
+                            <div>Sayin <span class="fw-bold" t-esc="partner_contact_name"/></div>
+                            <div>Tedarikci Yetkilisi,</div>
+                            <div style="margin-top: 4px;">Asagida detaylari belirtilen urun/hizmet kalemleri icin siparisimiz onaylanmistir.</div>
+                            <div>Soz konusu siparisin, formda yer alan teknik sartlara, teslimat takvimine uygun olarak isleme alinmasini ve bu formun onaylanarak tarafimiza iletilmesini rica ederiz.</div>
+                            <div>Iyi calismalar dileriz.</div>
+                        </div>
+
+                        <t t-set="product_lines" t-value="o.order_line.filtered_domain([('display_type', '=', False)])"/>
+                        <t t-set="has_priced_line" t-value="any((abs(((line.product_qty if 'product_qty' in line._fields else line.product_uom_qty) or 0.0)) &gt;= 1e-9) and (abs(((line.line_price_unit if 'line_price_unit' in line._fields else line.price_unit) or 0.0)) &gt;= 1e-9) for line in product_lines)"/>
+                        <t t-set="report_currency" t-value="product_lines and (product_lines[0].line_currency_id if 'line_currency_id' in product_lines[0]._fields and product_lines[0].line_currency_id else o.currency_id) or o.currency_id"/>
+                        <t t-set="amount_untaxed_doc" t-value="0.0"/>
+                        <t t-set="amount_total_doc" t-value="0.0"/>
+                        <t t-set="tax_rate_amounts" t-value="{}"/>
+                        <table class="ttf-grid">
+                            <colgroup>
+                                <col style="width: 5%;"/>
+                                <col style="width: 8%;"/>
+                                <col/>
+                                <col style="width: 18%;"/>
+                                <col style="width: 12%;"/>
+                                <col style="width: 12%;"/>
+                                <col style="width: 14%;"/>
+                                <col style="width: 12%;"/>
+                                <col style="width: 9%;"/>
+                            </colgroup>
+                            <thead>
+                                <tr>
+                                    <th>Sıra No</th>
+                                    <th>Ürün Kodu</th>
+                                    <th>Ürün Adı</th>
+                                    <th>Açıklama</th>
+                                    <th class="num-nowrap">Miktar</th>
+                                    <th class="num-nowrap">Birim<br/>Fiyat</th>
+                                    <th class="num-nowrap">KDV Hariç<br/>Tutar</th>
+                                    <th class="num-nowrap">KDV<br/>Oranı</th>
+                                    <th class="num-nowrap">Toplam<br/>Tutar</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="product_lines" t-as="line">
+                                    <t t-set="line_currency" t-value="line.line_currency_id if 'line_currency_id' in line._fields and line.line_currency_id else o.currency_id"/>
+                                    <t t-set="line_qty" t-value="line.product_qty if 'product_qty' in line._fields else line.product_uom_qty"/>
+                                    <t t-set="line_has_qty" t-value="abs(line_qty or 0.0) &gt;= 1e-9"/>
+                                    <t t-set="line_unit_price" t-value="line.line_price_unit if 'line_price_unit' in line._fields else line.price_unit"/>
+                                    <t t-set="line_taxes" t-value="line.tax_id if 'tax_id' in line._fields else line.tax_ids"/>
+                                    <t t-set="line_has_unit_price" t-value="line_has_qty and abs((line_unit_price or 0.0)) &gt;= 1e-9"/>
+                                    <t t-set="line_tax_data" t-value="line_taxes.compute_all(line_unit_price or 0.0, currency=line_currency, quantity=line_qty or 0.0, product=line.product_id, partner=o.partner_id)"/>
+                                    <t t-foreach="line_tax_data.get('taxes', [])" t-as="tx">
+                                        <t t-set="tax_obj" t-value="env['account.tax'].browse(tx.get('id'))"/>
+                                        <t t-set="rate_key" t-value="'{:,.2f}'.format(tax_obj.amount or 0.0).replace(',', 'X').replace('.', ',').replace('X', '.') + '%'"/>
+                                        <t t-set="tax_rate_amounts" t-value="dict(tax_rate_amounts, **{rate_key: tax_rate_amounts.get(rate_key, 0.0) + (tx.get('amount') or 0.0)})"/>
+                                    </t>
+                                    <t t-set="line_subtotal_doc" t-value="line_tax_data['total_excluded']"/>
+                                    <t t-set="line_total_doc" t-value="line_tax_data['total_included']"/>
+                                    <t t-set="amount_untaxed_doc" t-value="amount_untaxed_doc + (line_subtotal_doc or 0.0)"/>
+                                    <t t-set="amount_total_doc" t-value="amount_total_doc + (line_total_doc or 0.0)"/>
+                                    <td class="text-center code-nowrap"><span t-esc="line_index + 1"/></td>
+                                    <td class="code-nowrap"><span t-esc="line.product_id.default_code or ''"/></td>
+                                    <td class="line-item-name"><span t-esc="line.product_id.name or ''"/></td>
+                                    <td class="line-item-desc"><span t-esc="line.tsf_description if 'tsf_description' in line._fields else (line.product_id.description_sale or line.product_id.product_tmpl_id.description_sale or '')"/></td>
+                                    <td class="text-right num-nowrap">
+                                        <t t-if="line_has_qty">
+                                            <span t-esc="'{:,.2f}'.format(line_qty or 0.0).replace(',', 'X').replace('.', ',').replace('X', '.')"/>
+                                            <t t-set="line_uom_name" t-value="line.product_uom.name if 'product_uom' in line._fields else (line.product_uom_id.name or '')"/>
+                                            <t t-if="line_uom_name"> <span t-esc="line_uom_name"/></t>
+                                        </t>
+                                    </td>
+                                    <t t-if="not line_has_unit_price">
+                                        <td class="text-right num-nowrap"></td>
+                                        <td class="text-right num-nowrap"></td>
+                                        <td class="text-right num-nowrap"></td>
+                                        <td class="text-right num-nowrap"></td>
+                                        <td class="text-right num-nowrap"></td>
+                                    </t>
+                                    <t t-else="">
+                                        <td class="text-right num-nowrap"><span t-out="line_unit_price" t-options='{"widget": "monetary", "display_currency": line_currency}'/></td>
+                                        <td class="text-right num-nowrap"><span t-out="line_subtotal_doc" t-options='{"widget": "monetary", "display_currency": line_currency}'/></td>
+                                        <td class="text-right num-nowrap">
+                                            <span t-esc="', '.join(['{:,.2f}'.format(t.amount).replace(',', 'X').replace('.', ',').replace('X', '.') + '%' for t in line_taxes]) or '-'"/>
+                                        </td>
+                                        <td class="text-right num-nowrap"><span t-out="line_total_doc" t-options='{"widget": "monetary", "display_currency": line_currency}'/></td>
+                                    </t>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <div class="ttf-totals-wrap" t-if="has_priced_line">
+                            <div class="ttf-totals-row">
+                                <span class="ttf-totals-label-strong">KDV Hariç Toplam: </span>
+                                <span t-out="amount_untaxed_doc" t-options='{"widget": "monetary", "display_currency": report_currency}'/>
+                            </div>
+                            <div class="ttf-totals-row" t-foreach="sorted(tax_rate_amounts.items())" t-as="tax_item">
+                                <span t-esc="'KDV Oranı (' + tax_item[0] + '): '"/>
+                                <span t-out="tax_item[1]" t-options='{"widget": "monetary", "display_currency": report_currency}'/>
+                            </div>
+                            <div class="ttf-totals-row">
+                                <span class="ttf-totals-label-strong">KDV Dahil Toplam: </span>
+                                <span t-out="amount_total_doc" t-options='{"widget": "monetary", "display_currency": report_currency}'/>
+                            </div>
+                        </div>
+
+                        <div style="margin-top: 10px; font-weight: 700;">SIPARIS SARTLARI</div>
+                        <table class="ttf-grid" style="margin-top: 3px;">
+                            <tbody>
+                                <tr><td style="width: 38%;">1. ODEME SEKLI</td><td><span t-esc="o.sale_payment_term_id.name or ''"/></td></tr>
+                                <tr><td>2. TESLIM SURESI (GUN)</td><td><span t-esc="o.sale_delivery_time_days or ''"/></td></tr>
+                                <tr><td>3. TESLIM SEKLI</td><td><span t-esc="dict(o._fields['sale_delivery_method'].selection).get(o.sale_delivery_method, '')"/></td></tr>
+                                <tr><td>4. TESLIM YERI</td><td><span t-esc="o.sale_delivery_location or ''"/></td></tr>
+                                <tr><td>5. NAKLIYE DURUMU</td><td><span t-esc="'Dahil' if o.sale_transportation_included else 'Haric'"/></td></tr>
+                                <tr><td>6. AVANS DURUMU</td><td><span t-esc="o.sale_advance_rate or 0.0"/>%</td></tr>
+                                <tr><td>7. MONTAJ</td><td><span t-esc="'Gerekli' if o.sale_installation_required else 'Montaj Yoktur'"/></td></tr>
+                                <tr><td>8. TEKLIF TALEBI OZEL SARTLARI</td><td style="white-space: pre-wrap;"><span t-esc="o.sale_special_order_terms or o.sale_terms or ''"/></td></tr>
+                                <tr><td>9. TEDARIKCI ONERILEN TESLIM TARIHI</td><td><span t-field="o.date_planned" t-options='{"widget": "date"}'/></td></tr>
+                            </tbody>
+                        </table>
+
+                        <div class="small-note" style="margin-top: 8px; border: 1px solid #000; padding: 6px;">
+                            ASAGIDAKI BOLUM TEDARIKCI TARAFINDAN DOLDURULUP KASE/IMZA ILE ONAYLANARAK GERI ILETILMELIDIR.
+                        </div>
+
+                        <table class="ttf-grid" style="margin-top: 6px;">
+                            <tr>
+                                <td style="width: 50%;">
+                                    <div class="fw-bold">MUSTERI ADI:</div>
+                                    <div class="ttf-sign-box"><span t-esc="o.company_id.name or ''"/></div>
+                                </td>
+                                <td style="width: 50%;">
+                                    <div class="fw-bold">TEDARIKCI ADI:</div>
+                                    <div class="ttf-sign-box"><span t-esc="o.partner_id.name or ''"/></div>
+                                </td>
+                            </tr>
+                        </table>
+
+                    </div>
+
+                </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <template id="report_stf_sale_order">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-set="order_date_raw" t-value="o.date_order.date() if o.date_order else (o.create_date.date() if o.create_date else False)"/>
+                <t t-set="order_date" t-value="order_date_raw and order_date_raw.strftime('%d-%m-%Y') or ''"/>
+                <t t-set="subject_value" t-value="(o.client_order_ref or (o.opportunity_id and o.opportunity_id.name) or '')"/>
+                <t t-set="offer_validity_raw" t-value="o.validity_date or False"/>
+                <t t-set="offer_validity" t-value="offer_validity_raw and offer_validity_raw.strftime('%d-%m-%Y') or ''"/>
+                <t t-set="stf_no" t-value="o._get_stf_reference_name()"/>
+                <t t-set="partner_contact_name" t-value="o.partner_id.name or ''"/>
+                <t t-set="currency_symbol_safe" t-value="o.currency_id.symbol or ({'EUR': '€', 'USD': '$', 'TRY': '₺'}.get(o.currency_id.name or '', o.currency_id.name or ''))"/>
+                <t t-set="product_lines" t-value="o.order_line.filtered_domain([('display_type', '=', False)])"/>
+                <t t-set="has_priced_line" t-value="any(abs((line.price_unit or 0.0)) &gt;= 1e-9 for line in product_lines)"/>
+                <t t-set="company" t-value="o.company_id.sudo() if o and o.company_id else res_company"/>
+                <t t-set="report_xml_id" t-value="'coflow_crm_rfq_products_v19.action_report_stf_sale_order'"/>
+                <t t-call="web.external_layout_standard">
+                <div class="page">
+                    <meta charset="utf-8"/>
+                    <style type="text/css">
+                        @font-face {
+                            font-family: 'STF Sans';
+                            src: url('/web/static/fonts/google/Open_Sans/Open_Sans-Regular.ttf') format('truetype');
+                            font-weight: 400;
+                            font-style: normal;
+                        }
+                        @font-face {
+                            font-family: 'STF Sans';
+                            src: url('/web/static/fonts/google/Open_Sans/Open_Sans-Bold.ttf') format('truetype');
+                            font-weight: 700;
+                            font-style: normal;
+                        }
+                        .page {
+                            page-break-after: always;
+                        }
+                        .stf-doc {
+                            font-family: 'DejaVu Sans', 'STF Sans', 'Open Sans', 'Arial Unicode MS', sans-serif;
+                            font-size: 11px;
+                            color: #111;
+                            line-height: 1.23;
+                            padding: 0;
+                        }
+                        .stf-approval-sign {
+                            page-break-inside: avoid;
+                            break-inside: avoid-page;
+                        }
+                        .stf-sign-section {
+                            margin-top: 5mm;
+                        }
+                        .stf-grid { width: 100%; border-collapse: collapse; table-layout: auto; border: 1px solid #7f7f7f; }
+                        thead {
+                            display: table-header-group;
+                        }
+                        tfoot {
+                            display: table-footer-group;
+                        }
+                        tbody {
+                            display: table-row-group;
+                        }
+                        .stf-grid td, .stf-grid th {
+                            border: 1px solid #7f7f7f;
+                            padding: 3px 4px;
+                            vertical-align: middle;
+                            overflow-wrap: normal;
+                            word-break: normal;
+                        }
+                        .stf-grid th { font-weight: 700; text-align: center; font-size: 8px; }
+                        .stf-grid td { font-size: 9px; }
+                        .stf-main-grid { width: 100%; table-layout: fixed; }
+                        .text-center { text-align: center; }
+                        .text-right { text-align: right; }
+                        .fw-bold { font-weight: 700; }
+                        .subtitle { text-align: center; font-size: 11px; margin: 0 0 2mm; }
+                        .body-note { text-align: left; font-size: 11px; margin: 0 0 4mm; line-height: 1.25; }
+                        .line-wrap { white-space: normal; overflow-wrap: anywhere; word-break: break-word; }
+                        .line-item-name { white-space: normal; overflow-wrap: anywhere; word-break: break-word; line-height: 1.2; }
+                        .line-item-desc { white-space: normal; overflow-wrap: anywhere; word-break: break-word; line-height: 1.2; }
+                        .code-nowrap { white-space: nowrap; }
+                        .num-nowrap { white-space: nowrap; overflow-wrap: normal !important; word-break: keep-all !important; }
+                        .row-tall td { height: auto; vertical-align: top; }
+                        .terms-title { text-align: center; font-size: 11px; font-weight: 700; margin: 1.6mm 0 1.2mm; }
+                        .terms-table td { font-size: 11px; }
+                        .terms-num { width: 9%; text-align: center; }
+                        .terms-label { width: 39%; font-weight: 700; }
+                        .terms-value { width: 52%; }
+                        .stf-totals-wrap { margin-top: 2.2mm; text-align: right; font-size: 11px; line-height: 1.35; }
+                        .stf-totals-row { margin: 0.6mm 0; }
+                        .stf-totals-label-strong { font-weight: 700; }
+                        .approval-note { border: 1px solid #7f7f7f; border-bottom: 0; padding: 2mm 2.5mm 1.7mm; margin-top: 4mm; }
+                        .approval-title { text-align: center; font-size: 11px; font-weight: 700; margin-bottom: 1.6mm; }
+                        .approval-text { font-size: 11px; text-align: center; line-height: 1.3; }
+                        .sign-head td { font-size: 11px; font-weight: 700; text-align: center; }
+                        .sign-body td { height: 24mm; font-size: 11px; text-align: center; vertical-align: middle; }
+                        .currency-symbol, .currency-value { font-family: 'DejaVu Sans', 'STF Sans', 'Open Sans', 'Arial Unicode MS', sans-serif !important; font-weight: 700; }
+                    </style>
+                        <div class="stf-doc">
+                        <p class="subtitle" style="text-align: left; margin-bottom: 6mm;">Sayın <span t-esc="partner_contact_name"/>,</p>
+                        <p class="body-note">
+                            Talep etmiş olduğunuz iş kalemlerine ilişkin fiyat teklifimiz aşağıda belirtilmiş olup,
+                            tarafınızca uygun görülmesi halinde siparişe dönüşmesi için bu formun
+                            onaylı bir şekilde tarafımıza ulaştırılmasını arz ederiz.
+                        </p>
+                        <t t-set="tax_rate_amounts" t-value="{}"/>
+                        <t t-set="has_discount" t-value="False"/>
+                        <t t-set="discount_total" t-value="0.0"/>
+                        <table class="stf-grid stf-main-grid" style="margin-top: 4mm;">
+                            <colgroup>
+                                <col style="width: 3.5%"/>
+                                <col style="width: 8%"/>
+                                <col style="width: 8%"/>
+                                <col style="width: 31%"/>
+                                <col style="width: 8%"/>
+                                <col style="width: 10%"/>
+                                <col style="width: 12%"/>
+                                <col style="width: 5%"/>
+                                <col style="width: 9%"/>
+                                <col style="width: 5.5%"/>
+                            </colgroup>
+                            <thead>
+                                <tr>
+                                    <th>Sıra No</th>
+                                    <th>Ürün Kodu</th>
+                                    <th>Ürün Adı</th>
+                                    <th>Açıklama</th>
+                                    <th class="num-nowrap">Miktar</th>
+                                    <th class="num-nowrap">Birim<br/>Fiyat</th>
+                                    <th class="num-nowrap">KDV Hariç<br/>Tutar</th>
+                                    <th class="num-nowrap">KDV<br/>Oranı</th>
+                                    <th class="num-nowrap">Toplam<br/>Tutar</th>
+                                    <th class="num-nowrap">İndirim %</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr class="row-tall" t-foreach="product_lines" t-as="line">
+                                    <t t-set="line_qty" t-value="line.product_uom_qty if 'product_uom_qty' in line._fields else line.product_qty"/>
+                                    <t t-set="line_taxes" t-value="line.tax_id if 'tax_id' in line._fields else line.tax_ids"/>
+                                    <t t-set="line_has_unit_price" t-value="abs((line.price_unit or 0.0)) &gt;= 1e-9"/>
+                                    <t t-set="effective_unit_price" t-value="(line.price_unit or 0.0) * (1 - ((line.discount or 0.0) / 100.0))"/>
+                                    <t t-set="line_tax_data" t-value="line_taxes.compute_all(effective_unit_price, currency=o.currency_id, quantity=line_qty or 0.0, product=line.product_id, partner=o.partner_id)"/>
+                                    <t t-set="line_gross_tax_data" t-value="line_taxes.compute_all(line.price_unit or 0.0, currency=o.currency_id, quantity=line_qty or 0.0, product=line.product_id, partner=o.partner_id)"/>
+                                    <t t-foreach="line_tax_data.get('taxes', [])" t-as="tx">
+                                        <t t-set="tax_obj" t-value="env['account.tax'].browse(tx.get('id'))"/>
+                                        <t t-set="rate_key" t-value="'{:,.2f}'.format(tax_obj.amount or 0.0).replace(',', 'X').replace('.', ',').replace('X', '.') + '%'"/>
+                                        <t t-set="tax_rate_amounts" t-value="dict(tax_rate_amounts, **{rate_key: tax_rate_amounts.get(rate_key, 0.0) + (tx.get('amount') or 0.0)})"/>
+                                    </t>
+                                    <t t-if="'discount' in line._fields and (line.discount or 0.0) &gt; 0.0">
+                                        <t t-set="has_discount" t-value="True"/>
+                                        <t t-set="discount_total" t-value="discount_total + ((line.price_unit or 0.0) * (line_qty or 0.0) * ((line.discount or 0.0) / 100.0))"/>
+                                    </t>
+                                    <td class="text-center code-nowrap"><span t-esc="line_index + 1"/></td>
+                                    <td class="code-nowrap"><span t-esc="line.product_id.default_code or ''"/></td>
+                                    <td class="line-item-name">
+                                        <span t-esc="line.product_id.name or ''"/>
+                                    </td>
+                                    <td class="line-item-desc"><span t-esc="line.tsf_description if 'tsf_description' in line._fields else (line.product_id.description_sale or line.product_id.product_tmpl_id.description_sale or '')"/></td>
+                                    <td class="text-right num-nowrap"><span t-esc="'{:,.2f}'.format(line.product_uom_qty if 'product_uom_qty' in line._fields else line.product_qty).replace(',', 'X').replace('.', ',').replace('X', '.') + ' ' + (line.product_uom.name if 'product_uom' in line._fields else (line.product_uom_id.name or ''))"/></td>
+                                    <t t-if="not line_has_unit_price">
+                                        <td class="text-right num-nowrap"></td>
+                                        <td class="text-right num-nowrap"></td>
+                                        <td class="text-right num-nowrap"></td>
+                                        <td class="text-right num-nowrap"></td>
+                                        <td class="text-right num-nowrap"></td>
+                                    </t>
+                                    <t t-else="">
+                                        <td class="text-right num-nowrap"><span class="currency-value" t-esc="'{:,.3f}'.format(o._truncate_rate_precision(line.price_unit or 0.0, 3)).replace(',', 'X').replace('.', ',').replace('X', '.')"/><span class="currency-symbol"> <span t-esc="currency_symbol_safe"/></span></td>
+                                        <td class="text-right num-nowrap"><span class="currency-value" t-esc="'{:,.3f}'.format(o._truncate_rate_precision((line_gross_tax_data.get('total_excluded') if line_gross_tax_data else ((line.price_unit or 0.0) * (line_qty or 0.0))) or 0.0, 3)).replace(',', 'X').replace('.', ',').replace('X', '.')"/><span class="currency-symbol"> <span t-esc="currency_symbol_safe"/></span></td>
+                                        <td class="text-right num-nowrap">
+                                            <span t-esc="', '.join(['{:,.2f}'.format(t.amount).replace(',', 'X').replace('.', ',').replace('X', '.') + '%' for t in (line.tax_id if 'tax_id' in line._fields else line.tax_ids) if abs((t.amount or 0.0)) &gt;= 1e-9]) or '-'"/>
+                                        </td>
+                                        <td class="text-right num-nowrap"><span class="currency-value" t-esc="'{:,.3f}'.format(o._truncate_rate_precision((line_gross_tax_data.get('total_included') if line_gross_tax_data else 0.0) or 0.0, 3)).replace(',', 'X').replace('.', ',').replace('X', '.')"/><span class="currency-symbol"> <span t-esc="currency_symbol_safe"/></span></td>
+                                        <td class="text-right num-nowrap"><span t-esc="('discount' in line._fields and (line.discount or 0.0) &gt; 0.0) and '{:,.0f}'.format(line.discount or 0.0).replace(',', 'X').replace('.', ',').replace('X', '.') or '-'"/></td>
+                                    </t>
+                                </tr>
+                                <tr class="row-tall" t-if="not product_lines">
+                                    <td class="text-center"></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <t t-set="stf_tax_total" t-value="sum(tax_rate_amounts.values()) if tax_rate_amounts else 0.0"/>
+                        <t t-set="stf_net_total" t-value="o.amount_untaxed_net or o.amount_untaxed or 0.0"/>
+                        <t t-set="stf_gross_total" t-value="o.amount_untaxed_gross or o.amount_undiscounted or 0.0"/>
+                        <t t-set="stf_discount_total" t-value="(stf_gross_total or 0.0) - (stf_net_total or 0.0)"/>
+                        <div class="stf-totals-wrap">
+                            <div class="stf-totals-row" t-if="has_priced_line">
+                                <span class="stf-totals-label-strong">KDV Hariç Toplam</span>
+                                <span class="currency-value" t-esc="'{:,.3f}'.format(o._truncate_rate_precision(o.amount_untaxed_gross or 0.0, 3)).replace(',', 'X').replace('.', ',').replace('X', '.')"/>
+                                <span class="currency-symbol"> <span t-esc="currency_symbol_safe"/></span>
+                            </div>
+                            <div class="stf-totals-row" t-if="has_discount and has_priced_line">
+                                <span>İndirim</span>
+                                <span class="currency-value" t-esc="'{:,.3f}'.format(o._truncate_rate_precision(stf_discount_total or 0.0, 3)).replace(',', 'X').replace('.', ',').replace('X', '.')"/>
+                                <span class="currency-symbol"> <span t-esc="currency_symbol_safe"/></span>
+                            </div>
+                            <div class="stf-totals-row" t-if="has_discount and has_priced_line">
+                                <span>Vergi Hariç Net Tutar</span>
+                                <span class="currency-value" t-esc="'{:,.3f}'.format(o._truncate_rate_precision(o.amount_untaxed_net or o.amount_untaxed or 0.0, 3)).replace(',', 'X').replace('.', ',').replace('X', '.')"/>
+                                <span class="currency-symbol"> <span t-esc="currency_symbol_safe"/></span>
+                            </div>
+                            <div class="stf-totals-row" t-foreach="sorted(tax_rate_amounts.items())" t-as="tax_item">
+                                <t t-if="has_priced_line">
+                                    <span t-esc="'KDV ' + tax_item[0]"/>
+                                    <span class="currency-value" t-esc="'{:,.3f}'.format(o._truncate_rate_precision(tax_item[1] or 0.0, 3)).replace(',', 'X').replace('.', ',').replace('X', '.')"/>
+                                    <span class="currency-symbol"> <span t-esc="currency_symbol_safe"/></span>
+                                </t>
+                            </div>
+                            <div class="stf-totals-row" t-if="has_priced_line">
+                                <span class="stf-totals-label-strong">Toplam</span>
+                                <span class="currency-value" t-esc="'{:,.3f}'.format(o._truncate_rate_precision((stf_net_total or 0.0) + (stf_tax_total or 0.0), 3)).replace(',', 'X').replace('.', ',').replace('X', '.')"/>
+                                <span class="currency-symbol"> <span t-esc="currency_symbol_safe"/></span>
+                            </div>
+                        </div>
+
+                        <div class="terms-title">TEKLİF ŞARTLARI</div>
+                        <table class="stf-grid terms-table">
+                            <colgroup>
+                                <col class="terms-num"/>
+                                <col class="terms-label"/>
+                                <col class="terms-value"/>
+                            </colgroup>
+                            <tbody>
+                                <tr><td class="terms-num">1.</td><td class="terms-label">ÖDEME ŞEKLİ</td><td class="terms-value"><span t-esc="o.sale_payment_term_id.name or ''"/></td></tr>
+                                <tr><td class="terms-num">2.</td><td class="terms-label">TESLİM SÜRESİ (GÜN)</td><td class="terms-value"><span t-esc="o.sale_delivery_time_days if o.sale_delivery_time_days else ''"/></td></tr>
+                                <tr><td class="terms-num">3.</td><td class="terms-label">TESLİM ŞEKLİ</td><td class="terms-value"><span t-esc="dict(o._fields['sale_delivery_method'].selection).get(o.sale_delivery_method, '')"/></td></tr>
+                                <tr><td class="terms-num">4.</td><td class="terms-label">TESLİM YERİ</td><td class="terms-value"><span t-esc="o.sale_delivery_location or ''"/></td></tr>
+                                <tr><td class="terms-num">5.</td><td class="terms-label">NAKLİYE DURUMU</td><td class="terms-value"><span t-esc="'Nakliye Dahildir' if o.sale_transportation_included else 'Nakliye Dahil Değildir'"/></td></tr>
+                                <tr><td class="terms-num">6.</td><td class="terms-label">AVANS DURUMU</td><td class="terms-value"><t t-if="o.sale_advance_rate"><span t-esc="o.sale_advance_rate"/>%</t></td></tr>
+                                <tr><td class="terms-num">7.</td><td class="terms-label">MONTAJ</td><td class="terms-value"><span t-esc="'GEREKLİ' if o.sale_installation_required else 'Montaj Yoktur'"/></td></tr>
+                                <tr><td class="terms-num">8.</td><td class="terms-label">TEKLİF ÖZEL ŞARTLARI</td><td class="terms-value line-wrap"><span t-esc="o.sale_special_order_terms or o.sale_terms or ''"/></td></tr>
+                            </tbody>
+                        </table>
+
+                        <div class="stf-approval-sign">
+                            <div class="approval-note">
+                                <div class="approval-title">AŞAĞIDAKİ BÖLÜM SİPARİŞ DURUMUNDA TEDARİKÇİ VE MÜŞTERİ TARAFINDAN İMZALANIR</div>
+                                <div class="approval-text">
+                                    Yukarıda fiyat teklifi verilen iş kalemleri MÜŞTERİ tarafından sipariş verilmiş olup, daha önceden taraflarca imza altına alınmış
+                                    "GENEL TEDARİK SÖZLEŞMESİ" ve "TEKNİK ŞARTNAME" hükümleri doğrultusunda
+                                    taraflarca ......./......./............ tarihinde imza altına alınmıştır.
+                                </div>
+                            </div>
+
+                            <table class="stf-grid" style="border-top: 0;">
+                                <colgroup>
+                                    <col style="width: 50%"/>
+                                    <col style="width: 50%"/>
+                                </colgroup>
+                                <tbody>
+                                    <tr class="sign-head"><td>TEDARİKÇİ ADI:</td><td>MÜŞTERİ ADI:</td></tr>
+                                    <tr class="sign-body"><td><span t-esc="o.company_id.name or ''"/></td><td><span t-esc="o.partner_id.name or ''"/></td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                    </div>
+
+                </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="coflow_crm_rfq_products_v19.TaxTotalsDiscountRow"
+       t-inherit="account.TaxTotalsField"
+       t-inherit-mode="extension">
+        <xpath expr="//t[@t-foreach='totals.subtotals']/tr[1]" position="after">
+            <tr t-if="subtotal_index === 0 and totals.show_discount_amount">
+                <td class="o_td_label">
+                    <label class="o_form_label o_tax_total_label" t-out="totals.discount_label"/>
+                </td>
+                <td class="o_list_monetary">
+                    <span style="white-space: nowrap;" t-out="formatMonetary(totals.discount_amount_currency)"/>
+                </td>
+            </tr>
+            <tr t-if="subtotal_index === 0 and totals.show_net_untaxed_amount">
+                <td class="o_td_label">
+                    <label class="o_form_label o_tax_total_label" t-out="totals.net_untaxed_label"/>
+                </td>
+                <td class="o_list_monetary">
+                    <span style="white-space: nowrap;" t-out="formatMonetary(totals.net_untaxed_amount_currency)"/>
+                </td>
+            </tr>
+        </xpath>
+    </t>
+</templates>

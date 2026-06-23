@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form_inherit_coflow_system_version" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.inherit.coflow.system.version</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="base_setup.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//app[@name='general_settings']/div[@id='about']" position="before">
+                <div id="coflow_system_version_settings">
+                    <block title="Sistem" name="coflow_system_version_block">
+                        <setting id="coflow_system_version_setting"
+                                 string="Sistem Versiyonu"
+                                 help="Sistem genelinde kullanılacak versiyon bilgisini tanımlar.">
+                            <div class="content-group">
+                                <div class="row mt16">
+                                    <label for="system_version" class="col-lg-3 o_light_label"/>
+                                    <div class="col-lg-9">
+                                        <field name="system_version" placeholder="v1.0.0"/>
+                                        <div class="text-muted mt-1">
+                                            Örnek: v1.0.0, v1.0.1, v1.1.0
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </setting>
+                    </block>
+                </div>
+            </xpath>
+        </field>
+    </record>
+</odoo>

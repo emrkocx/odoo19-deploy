@@ -1,0 +1,358 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="mkf_template_custom">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-set="mkf_date_raw" t-value="o.date_order.date() if o.date_order else (o.create_date.date() if o.create_date else False)"/>
+                <t t-set="mkf_date" t-value="mkf_date_raw and mkf_date_raw.strftime('%d-%m-%Y') or ''"/>
+                <t t-set="mkf_name" t-value="o._get_mkf_reference_name()"/>
+                <t t-set="doc_no" t-value="o.partner_ref or mkf_name"/>
+                <t t-set="job_name" t-value="o.origin or (o.crm_lead_id and o.crm_lead_id.name) or ''"/>
+                <t t-set="customer_name" t-value="(o.crm_lead_id and o.crm_lead_id.partner_id and o.crm_lead_id.partner_id.name) or o.company_id.name or ''"/>
+                <t t-set="currency_name" t-value="o.currency_id.name or ''"/>
+                <t t-set="ctx_selected_alt_line_ids" t-value="o.env.context.get('mkf_selected_alt_line_ids') or []"/>
+                <t t-set="ctx_selected_purchase_line_ids" t-value="o.env.context.get('mkf_selected_purchase_line_ids')"/>
+                <t t-set="ctx_purchase_line_ids" t-value="o.env.context.get('mkf_purchase_line_ids') or []"/>
+                <t t-set="ctx_target_rfq_id" t-value="o.env.context.get('mkf_target_rfq_id')"/>
+                <t t-set="purchase_lines_all" t-value="ctx_purchase_line_ids and o.env['purchase.order.line'].browse(ctx_purchase_line_ids).filtered(lambda l: not l.display_type) or o.env['purchase.order.line']"/>
+                <t t-set="rfqs_base" t-value="o.crm_lead_id and o.crm_lead_id.rfq_ids or o"/>
+                <t t-set="rfqs" t-value="ctx_target_rfq_id and rfqs_base.filtered(lambda r: r.id == ctx_target_rfq_id) or rfqs_base"/>
+                <t t-set="alt_lines_all" t-value="o.crm_lead_id and o.crm_lead_id.alternative_product_ids or o.env['crm.lead.alternative.product']"/>
+                <t t-set="alt_lines_scope" t-value="ctx_purchase_line_ids and alt_lines_all.filtered(lambda l: l.purchase_order_line_id and l.purchase_order_line_id.id in ctx_purchase_line_ids) or alt_lines_all"/>
+                <t t-set="alt_lines_base" t-value="ctx_target_rfq_id and alt_lines_scope.filtered(lambda l: l.rfq_id and l.rfq_id.id == ctx_target_rfq_id) or alt_lines_scope"/>
+                <t t-set="selected_alt_lines" t-value="ctx_selected_alt_line_ids and alt_lines_base.filtered(lambda l: l.id in ctx_selected_alt_line_ids) or alt_lines_base.filtered(lambda l: l.is_selected)"/>
+                <t t-set="alt_lines" t-value="alt_lines_base"/>
+                <!-- ctx_selected_purchase_line_ids is not None  → purchase_line ekranından gelindi,
+                     listeyi birebir kullan (boş = bold yok, dolu = sadece seçililer bold).
+                     None → eski yol (CRM ekranı), alt_lines'dan türet. -->
+                <t t-set="selected_purchase_line_ids" t-value="ctx_selected_purchase_line_ids if ctx_selected_purchase_line_ids is not None else selected_alt_lines.mapped('purchase_order_line_id').ids"/>
+                <t t-set="purchase_lines" t-value="ctx_target_rfq_id and purchase_lines_all.filtered(lambda l: l.order_id.id == ctx_target_rfq_id) or purchase_lines_all"/>
+                <t t-set="line_rows" t-value="list(dict.fromkeys([
+                    (
+                        l.product_id.id or False,
+                        round((l.product_qty or 0.0), 6),
+                        l.product_uom_id.id or False,
+                    )
+                    for l in purchase_lines
+                ]))"/>
+                <t t-set="vendors" t-value="o._get_mkf_vendor_order(purchase_lines, rfqs)"/>
+                <t t-set="selection_reasons" t-value="list(dict.fromkeys([reason for reason in alt_lines.mapped('selection_reason') if reason]))"/>
+                <t t-call="coflow_crm_rfq_products_v19.external_layout_footer_only">
+                <div class="mkf-page">
+                    <meta charset="utf-8"/>
+                    <style type="text/css">
+                        .mkf-page {
+                            margin: 0 !important;
+                            padding: 0 !important;
+                        }
+                        @font-face {
+                            font-family: 'MKFDejaVu';
+                            src: local('DejaVu Sans');
+                            font-weight: normal;
+                            font-style: normal;
+                        }
+                        @font-face {
+                            font-family: 'MKFDejaVu';
+                            src: local('DejaVu Sans Bold');
+                            font-weight: 700;
+                            font-style: normal;
+                        }
+                        .mkf2-wrap {
+                            width: 100%;
+                            font-family: 'Times New Roman', 'MKFDejaVu', 'DejaVu Sans', serif;
+                            color: #111;
+                            font-size: 12px;
+                            line-height: 1.24;
+                        }
+                        .mkf2-top {
+                            width: 100%;
+                            margin-bottom: 4mm;
+                        }
+                        .mkf2-top-grid {
+                            width: 100%;
+                        }
+                        .mkf2-top-left {
+                            width: 37%;
+                            text-align: left;
+                            padding-top: 13mm;
+                            float: left;
+                        }
+                        .mkf2-top-center {
+                            width: 26%;
+                            text-align: center;
+                            padding-top: 1mm;
+                            float: left;
+                        }
+                        .mkf2-top-right {
+                            width: 37%;
+                            text-align: right;
+                            float: right;
+                        }
+                        .mkf2-logo {
+                            max-width: 20mm;
+                            max-height: 12mm;
+                        }
+                        .mkf2-logo-box {
+                            text-align: right;
+                            margin-bottom: 5mm;
+                        }
+                        .mkf2-title {
+                            text-align: center;
+                            font-size: 22px;
+                            font-weight: 700;
+                        }
+                        .mkf2-mini {
+                            width: 100%;
+                        }
+                        .mkf2-top-right .mkf2-mini {
+                            width: 70%;
+                            margin-left: auto;
+                        }
+                        .mkf2-mini-row {
+                            font-size: 11px;
+                            padding: 0.5mm 0;
+                            white-space: nowrap;
+                            display: block;
+                        }
+                        .mkf2-mini .k,
+                        .mkf2-mini .s,
+                        .mkf2-mini .v {
+                            display: inline-block;
+                            vertical-align: top;
+                        }
+                        .mkf2-mini .k {
+                            width: 38mm;
+                            font-weight: 700;
+                        }
+                        .mkf2-mini .s {
+                            width: 4mm;
+                            text-align: center;
+                        }
+                        .mkf2-mini .v {
+                            width: 56mm;
+                            min-width: 0;
+                        }
+                        .mkf2-top-right .mkf2-mini .k {
+                            width: 34mm;
+                            text-align: left;
+                        }
+                        .mkf2-top-right .mkf2-mini .s {
+                            width: 4mm;
+                        }
+                        .mkf2-top-right .mkf2-mini .v {
+                            width: 36mm;
+                            text-align: right;
+                        }
+                        .mkf2-grid {
+                            width: 100%;
+                            border-collapse: collapse;
+                            table-layout: auto;
+                            border: 1px solid #6f6f6f;
+                        }
+                        .mkf2-grid td, .mkf2-grid th {
+                            border: 1px solid #6f6f6f;
+                            padding: 1.4mm 1.0mm;
+                            vertical-align: middle;
+                            font-size: 10px;
+                        }
+                        .mkf2-grid th {
+                            text-align: center;
+                            font-weight: 700;
+                        }
+                        .mkf2-grid .mkf2-vendor-group-start {
+                            border-left-width: 2px;
+                        }
+                        .c {
+                            text-align: center;
+                        }
+                        .r {
+                            text-align: right;
+                        }
+                        .b {
+                            font-weight: 700;
+                        }
+                        .line {
+                            white-space: pre-wrap;
+                            word-break: break-word;
+                        }
+                        .mkf2-col-name {
+                            white-space: normal;
+                            overflow-wrap: anywhere;
+                            word-break: break-word;
+                        }
+                        .mkf2-col-fixed {
+                            white-space: nowrap;
+                        }
+                        .mkf2-page-break {
+                        
+                            margin-top: 0;
+                        }
+                        .mkf2-sign-wrap {
+                            width: 100%;
+                            font-family: 'Times New Roman', 'MKFDejaVu', 'DejaVu Sans', serif;
+                            color: #111;
+                            font-size: 12px;
+                            page-break-inside: avoid;
+                            break-inside: avoid;
+                        }
+                        .mkf2-sign-grid {
+                            width: 100%;
+                            border-collapse: collapse;
+                            table-layout: fixed;
+                            border: 1px solid #6f6f6f;
+                            page-break-inside: avoid;
+                            break-inside: avoid;
+                        }
+                        .mkf2-sign-grid td {
+                            border: 1px solid #6f6f6f;
+                            padding: 2.3mm 1.3mm;
+                            text-align: center;
+                            vertical-align: middle;
+                            font-size: 12px;
+                            page-break-inside: avoid;
+                            break-inside: avoid;
+                        }
+                        .mkf2-sign-grid tr {
+                            page-break-inside: avoid;
+                            break-inside: avoid;
+                        }
+                        .mkf2-sign-head {
+                            font-weight: 700;
+                        }
+                    </style>
+
+                    <div class="mkf2-wrap">
+                        <div class="mkf2-top">
+                            <div class="mkf2-top-grid">
+                                <div class="mkf2-top-left">
+                                    <div class="mkf2-mini">
+                                        <div class="mkf2-mini-row"><span class="k">İŞİN ADI</span><span class="s">:</span><span class="v"><span t-esc="job_name"/></span></div>
+                                        <div class="mkf2-mini-row"><span class="k">MÜŞTERİ ADI</span><span class="s">:</span><span class="v"><span t-esc="customer_name"/></span></div>
+                                        <div class="mkf2-mini-row"><span class="k">PARA BİRİMİ</span><span class="s">:</span><span class="v"><span t-esc="currency_name"/></span></div>
+                                    </div>
+                                </div>
+                                <div class="mkf2-top-center">
+                                    <div class="mkf2-title">MUKAYESE FORMU (MKF)</div>
+                                </div>
+                                <div class="mkf2-top-right">
+                                    <div class="mkf2-logo-box">
+                                        <img t-if="o.company_id.logo" t-att-src="image_data_uri(o.company_id.logo)" class="mkf2-logo"/>
+                                    </div>
+                                    <div class="mkf2-mini">
+                                        <div class="mkf2-mini-row"><span class="k">Düzenleme Tarihi</span><span class="s">:</span><span class="v r"><span t-esc="mkf_date"/></span></div>
+                                            <div class="mkf2-mini-row"><span class="k">Belge No</span><span class="s">:</span><span class="v r"><span t-esc="mkf_name"/></span></div>
+                                    </div>
+                                </div>
+                                <div style="clear: both;"></div>
+                            </div>
+                        </div>
+                        <div style="clear: both;"></div>
+
+                        <table class="mkf2-grid">
+                            <thead>
+                                <tr>
+                                    <th rowspan="2" class="mkf2-col-name">Mal / Hizmet Adı</th>
+                                    <th rowspan="2" style="width:14%;" class="mkf2-col-fixed">Ölçü Birimi</th>
+                                    <th t-foreach="vendors" t-as="vendor" class="line mkf2-vendor-group-start mkf2-col-fixed">
+                                        <span t-esc="vendor.name or ''"/>
+                                    </th>
+                                </tr>
+                                <tr>
+                                    <t t-foreach="vendors" t-as="vendor">
+                                        <th class="mkf2-vendor-group-start mkf2-col-fixed" style="width:9%;">Birim Fiyat</th>
+                                    </t>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="line_rows" t-as="row_key">
+                                    <t t-set="product_lines" t-value="purchase_lines.filtered(lambda l: (l.product_id.id or False) == row_key[0] and round((l.product_qty or 0.0), 6) == row_key[1] and (l.product_uom_id.id or False) == row_key[2])"/>
+                                    <t t-set="product" t-value="product_lines[:1].product_id"/>
+                                    <td class="line mkf2-col-name">
+                                        <div><span t-esc="product.display_name or ''"/></div>
+                                    </td>
+                                    <td class="c mkf2-col-fixed">
+                                        <t t-set="qty_line" t-value="product_lines[:1]"/>
+                                        <t t-set="display_qty" t-value="qty_line and (qty_line.product_qty if qty_line.product_qty not in (False, None) else 0.0) or 0.0"/>
+                                        <t t-set="display_uom" t-value="qty_line and qty_line.product_uom_id and qty_line.product_uom_id.name or ''"/>
+                                        <span t-esc="'{:,.3f}'.format(display_qty).replace(',', 'X').replace('.', ',').replace('X', '.')"/>
+                                        <t t-if="display_uom">
+                                            <span t-esc="' ' + display_uom"/>
+                                        </t>
+                                    </td>
+                                    <t t-foreach="vendors" t-as="vendor">
+                                        <t t-set="vendor_line" t-value="product_lines.filtered(lambda l: l.order_id.partner_id and l.order_id.partner_id == vendor)[:1]"/>
+                                        <t t-set="vendor_selected" t-value="vendor_line and vendor_line.id in selected_purchase_line_ids"/>
+                                        <t t-set="vendor_unit_price" t-value="vendor_line and (vendor_line.price_unit_try if vendor_line.price_unit_try not in (False, None) else 0.0) or 0.0"/>
+                                        <td t-att-class="'r mkf2-vendor-group-start b mkf2-col-fixed' if vendor_selected else 'r mkf2-vendor-group-start mkf2-col-fixed'">
+                                            <span t-if="vendor_line" t-esc="'{:,.3f}'.format(vendor_unit_price if vendor_unit_price not in (False, None) else 0.0).replace(',', 'X').replace('.', ',').replace('X', '.')"/>
+                                            <span t-if="not vendor_line">-</span>
+                                        </td>
+                                    </t>
+                                </tr>
+                                <tr>
+                                    <td colspan="2" class="r">KDV Hariç Toplam Maliyet</td>
+                                    <t t-foreach="vendors" t-as="vendor">
+                                        <td class="r b mkf2-vendor-group-start">
+                                            <t t-set="vendor_total" t-value="sum(purchase_lines.filtered(lambda l: l.order_id.partner_id and l.order_id.partner_id == vendor).mapped('price_subtotal'))"/>
+                                            <span t-esc="'{:,.3f}'.format(vendor_total or 0.0).replace(',', 'X').replace('.', ',').replace('X', '.')"/>
+                                        </td>
+                                    </t>
+                                </tr>
+                                <tr>
+                                    <td colspan="2" class="r">Seçili Ürünler İçin KDV Hariç Toplam Maliyet</td>
+                                    <t t-foreach="vendors" t-as="vendor">
+                                        <td class="r b mkf2-vendor-group-start">
+                                            <t t-set="selected_vendor_total" t-value="sum(purchase_lines.filtered(lambda l: l.id in selected_purchase_line_ids and l.order_id.partner_id and l.order_id.partner_id == vendor).mapped('price_subtotal'))"/>
+                                            <span t-esc="'{:,.3f}'.format(selected_vendor_total or 0.0).replace(',', 'X').replace('.', ',').replace('X', '.')"/>
+                                        </td>
+                                    </t>
+                                </tr>
+                                <tr>
+                                    <td colspan="2" class="r">Teslim Süresi (Gün)</td>
+                                    <t t-foreach="vendors" t-as="vendor">
+                                        <td class="r b mkf2-vendor-group-start">
+                                            <t t-set="vendor_order" t-value="purchase_lines.filtered(lambda l: l.order_id.partner_id and l.order_id.partner_id == vendor)[:1].order_id"/>
+                                            <span t-esc="vendor_order.purchase_delivery_time_days if vendor_order and vendor_order.purchase_delivery_time_days not in (False, None) else ''"/>
+                                        </td>
+                                    </t>
+                                </tr>
+                                <tr>
+                                    <td colspan="2" class="r">Ödeme Şekli</td>
+                                    <t t-foreach="vendors" t-as="vendor">
+                                        <td class="r b mkf2-vendor-group-start">
+                                            <t t-set="vendor_order" t-value="purchase_lines.filtered(lambda l: l.order_id.partner_id and l.order_id.partner_id == vendor)[:1].order_id"/>
+                                            <span t-esc="vendor_order.purchase_payment_term_id.name if vendor_order and vendor_order.purchase_payment_term_id else ''"/>
+                                        </td>
+                                    </t>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <div t-if="selection_reasons" style="margin-top: 6mm; border: 1px solid #6f6f6f; padding: 3mm 4mm;">
+                            <div style="font-weight: 700; margin-bottom: 1.5mm;">Seçim Nedeni</div>
+                            <div class="line"><span t-esc="'\n'.join(selection_reasons)"/></div>
+                        </div>
+
+                        <div t-if="o.crm_lead_id and o.crm_lead_id.mkf_user_note" style="margin-top: 6mm; border: 1px solid #6f6f6f; padding: 3mm 4mm;">
+                            <div style="font-weight: 700; margin-bottom: 1.5mm;">Açıklama</div>
+                            <div class="line"><span t-esc="o.crm_lead_id.mkf_user_note"/></div>
+                        </div>
+
+                        <div style="margin-top: 10mm; page-break-inside: avoid; break-inside: avoid;">
+                            <img t-if="o.company_id.logo" t-att-src="image_data_uri(o.company_id.logo)" class="mkf2-logo"/>
+                        </div>
+                        <div class="mkf2-sign-wrap">
+                            <table class="mkf2-sign-grid">
+                                <tr class="mkf2-sign-head"><td style="width:50%;">Hazırlayan</td><td style="width:50%;">Onaylayan</td></tr>
+                                <tr><td style="height:18mm;"><span t-esc="o.user_id.name or ''"/></td><td style="height:18mm;"></td></tr>
+                            </table>
+                        </div>
+
+                    </div>
+
+                </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

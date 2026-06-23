@@ -1,0 +1,178 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* coflow_customer_statement
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2024-01-01 00:00+0000\n"
+"PO-Revision-Date: 2024-01-01 00:00+0000\n"
+"Last-Translator: \n"
+"Language-Team: Turkish\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: tr\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#. module: coflow_customer_statement
+#: model:ir.model.fields,field_description:coflow_customer_statement.field_coflow_customer_statement_wizard__company_id
+msgid "Company"
+msgstr "Şirket"
+
+#. module: coflow_customer_statement
+#: model:ir.model.fields,field_description:coflow_customer_statement.field_coflow_customer_statement_wizard__partner_ids
+msgid "Partners"
+msgstr "Müşteriler"
+
+#. module: coflow_customer_statement
+#: model:ir.model.fields,field_description:coflow_customer_statement.field_coflow_customer_statement_wizard__date_from
+msgid "Date From"
+msgstr "Başlangıç Tarihi"
+
+#. module: coflow_customer_statement
+#: model:ir.model.fields,field_description:coflow_customer_statement.field_coflow_customer_statement_wizard__date_to
+msgid "Date To"
+msgstr "Bitiş Tarihi"
+
+#. module: coflow_customer_statement
+#: model:ir.model.fields,field_description:coflow_customer_statement.field_coflow_customer_statement_wizard__posted_only
+msgid "Posted Only"
+msgstr "Sadece Onaylı Hareketler"
+
+#. module: coflow_customer_statement
+#: model:ir.model.fields,field_description:coflow_customer_statement.field_coflow_customer_statement_wizard__only_unreconciled
+msgid "Only Unreconciled"
+msgstr "Sadece Açık Kalemler"
+
+#. module: coflow_customer_statement
+#: model:ir.model.fields,field_description:coflow_customer_statement.field_coflow_customer_statement_wizard__show_foreign_currency
+msgid "Show Foreign Currency"
+msgstr "Döviz Bilgisi Göster"
+
+#. module: coflow_customer_statement
+#: model:ir.model.fields,field_description:coflow_customer_statement.field_coflow_customer_statement_wizard__include_initial_balance
+msgid "Include Initial Balance"
+msgstr "Açılış Bakiyesi Dahil"
+
+#. module: coflow_customer_statement
+#: model:ir.model.fields,field_description:coflow_customer_statement.field_coflow_customer_statement_wizard__group_by_partner
+msgid "Group by Partner"
+msgstr "Partner Bazında Grupla"
+
+#. module: coflow_customer_statement
+msgid "Customer Statement"
+msgstr "Müşteri Ekstresi"
+
+#. module: coflow_customer_statement
+msgid "Opening Balance"
+msgstr "Açılış Bakiyesi"
+
+#. module: coflow_customer_statement
+msgid "Closing Balance"
+msgstr "Kapanış Bakiyesi"
+
+#. module: coflow_customer_statement
+msgid "Date"
+msgstr "Tarih"
+
+#. module: coflow_customer_statement
+msgid "Document"
+msgstr "Belge"
+
+#. module: coflow_customer_statement
+msgid "Reference"
+msgstr "Referans"
+
+#. module: coflow_customer_statement
+msgid "Description"
+msgstr "Açıklama"
+
+#. module: coflow_customer_statement
+msgid "Due Date"
+msgstr "Vade Tarihi"
+
+#. module: coflow_customer_statement
+msgid "Debit"
+msgstr "Borç"
+
+#. module: coflow_customer_statement
+msgid "Credit"
+msgstr "Alacak"
+
+#. module: coflow_customer_statement
+msgid "Balance"
+msgstr "Bakiye"
+
+#. module: coflow_customer_statement
+msgid "Running Balance"
+msgstr "Kümülatif Bakiye"
+
+#. module: coflow_customer_statement
+msgid "Preview"
+msgstr "Önizle"
+
+#. module: coflow_customer_statement
+msgid "PDF"
+msgstr "PDF"
+
+#. module: coflow_customer_statement
+msgid "Excel/CSV"
+msgstr "Excel/CSV"
+
+#. module: coflow_customer_statement
+msgid "Send Email"
+msgstr "E-posta Gönder"
+
+#. module: coflow_customer_statement
+msgid "Total"
+msgstr "Toplam"
+
+#. module: coflow_customer_statement
+msgid "Period Total"
+msgstr "Dönem Toplamı"
+
+#. module: coflow_customer_statement
+msgid "Aging Summary"
+msgstr "Vade Analizi"
+
+#. module: coflow_customer_statement
+msgid "0-30 Days"
+msgstr "0-30 Gün"
+
+#. module: coflow_customer_statement
+msgid "31-60 Days"
+msgstr "31-60 Gün"
+
+#. module: coflow_customer_statement
+msgid "61-90 Days"
+msgstr "61-90 Gün"
+
+#. module: coflow_customer_statement
+msgid "Over 90 Days"
+msgstr "90+ Gün"
+
+#. module: coflow_customer_statement
+msgid "Current"
+msgstr "Güncel"
+
+#. module: coflow_customer_statement
+msgid "Please select at least one customer."
+msgstr "Lütfen en az bir müşteri seçin."
+
+#. module: coflow_customer_statement
+msgid "Start date cannot be greater than end date."
+msgstr "Başlangıç tarihi bitiş tarihinden büyük olamaz."
+
+#. module: coflow_customer_statement
+msgid "Email template not found."
+msgstr "E-posta şablonu bulunamadı."
+
+#. module: coflow_customer_statement
+msgid "Emails sent successfully."
+msgstr "E-postalar başarıyla gönderildi."
+
+#. module: coflow_customer_statement
+msgid "Customer Statement User"
+msgstr "Müşteri Ekstresi Kullanıcısı"

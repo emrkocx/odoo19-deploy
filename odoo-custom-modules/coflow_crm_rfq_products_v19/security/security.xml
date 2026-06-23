@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="group_purchase_rfq" model="res.groups">
+        <field name="name">Satınalma RFQ</field>
+        <field name="implied_ids" eval="[Command.link(ref('purchase_requisition.group_purchase_alternatives'))]"/>
+    </record>
+    <record id="group_purchase_request_editor" model="res.groups">
+        <field name="name">CRM Talep Listesi Editoru</field>
+    </record>
+    <record id="group_crm_full_access" model="res.groups">
+        <field name="name">CRM Full Access</field>
+        <field name="implied_ids" eval="[Command.link(ref('purchase.group_purchase_user'))]"/>
+    </record>
+    <record id="group_crm_extended_user" model="res.groups">
+        <field name="name">CRM Extended User</field>
+        <field name="implied_ids" eval="[Command.link(ref('purchase.group_purchase_user'))]"/>
+    </record>
+</odoo>

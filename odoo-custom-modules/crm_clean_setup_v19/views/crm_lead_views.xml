@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="crm_lead_form_clean_setup" model="ir.ui.view">
+        <field name="name">crm.lead.form.clean.setup</field>
+        <field name="model">crm.lead</field>
+        <field name="inherit_id" ref="crm.crm_lead_view_form"/>
+        <field name="arch" type="xml">
+
+            <!-- ═══════════════════════════════════════════════════════════
+                 opportunity_partner grubu: alan sıralaması ve etiketler
+                 İstenen sıra:
+                   1. Firma          → commercial_partner_id
+                   2. Firma E-Posta  → email_from   (taşındı)
+                   3. Firma Telefon  → phone         (taşındı)
+                   4. Firma Kontak   → partner_id   (yeniden adlandırıldı)
+                   5. Kontak E-Postası → contact_email (readonly)
+                   6. Kontak Telefonu  → contact_phone (readonly)
+                 ═══════════════════════════════════════════════════════════ -->
+
+            <!-- 1. "Firma" alanı: partner_id'den önce ekle -->
+            <xpath expr="//group[@name='opportunity_partner']/field[@name='partner_id']" position="before">
+                <field name="commercial_partner_id"
+                    widget="res_partner_many2one"
+                    string="Firma"
+                    context="{
+                        'default_is_company': True,
+                        'res_partner_search_mode': 'customer',
+                        'default_child_ids': partner_id and [(4, partner_id)] or False,
+                        'show_vat': False,
+                    }"
+                />
+            </xpath>
+
+            <!-- 2. email_from etiketini partner_id'den önce taşı -->
+            <xpath expr="//group[@name='opportunity_partner']/field[@name='partner_id']" position="before">
+                <xpath expr="//group[@name='opportunity_partner']/label[@for='email_from']" position="move"/>
+            </xpath>
+
+            <!-- 3. email_from div'ini partner_id'den önce taşı -->
+            <xpath expr="//group[@name='opportunity_partner']/field[@name='partner_id']" position="before">
+                <xpath expr="//group[@name='opportunity_partner']/div[field[@name='email_from']]" position="move"/>
+            </xpath>
+
+            <!-- 4. phone etiketini partner_id'den önce taşı -->
+            <xpath expr="//group[@name='opportunity_partner']/field[@name='partner_id']" position="before">
+                <xpath expr="//group[@name='opportunity_partner']/label[@for='phone']" position="move"/>
+            </xpath>
+
+            <!-- 5. phone div'ini partner_id'den önce taşı -->
+            <xpath expr="//group[@name='opportunity_partner']/field[@name='partner_id']" position="before">
+                <xpath expr="//group[@name='opportunity_partner']/div[field[@name='phone']]" position="move"/>
+            </xpath>
+
+            <!-- 6. email_from etiketini "Firma E-Posta" olarak yeniden adlandır -->
+            <xpath expr="//group[@name='opportunity_partner']/label[@for='email_from']" position="attributes">
+                <attribute name="string">Firma E-Posta</attribute>
+            </xpath>
+
+            <!-- 7. phone etiketini "Firma Telefon" olarak yeniden adlandır -->
+            <xpath expr="//group[@name='opportunity_partner']/label[@for='phone']" position="attributes">
+                <attribute name="string">Firma Telefon</attribute>
+            </xpath>
+
+            <!-- 8. partner_id: "Firma Kontak" yap, her zaman görünür, context güncelle -->
+            <xpath expr="//group[@name='opportunity_partner']/field[@name='partner_id']" position="attributes">
+                <attribute name="context">{'res_partner_search_mode': type == 'opportunity' and 'customer' or False, 'default_name': contact_name or partner_name, 'default_street': street, 'default_is_company': type == 'opportunity' and contact_name == False, 'default_company_name': type == 'opportunity' and partner_name, 'default_street2': street2, 'default_city': city, 'default_state_id': state_id, 'default_zip': zip, 'default_country_id': country_id, 'default_function': function, 'default_phone': phone, 'default_email': email_from, 'default_user_id': user_id, 'default_team_id': team_id, 'default_website': website, 'default_lang': lang_code, 'show_vat': False, 'partner_display_name_hide_company': True, 'default_parent_id': commercial_partner_id}</attribute>
+                <attribute name="string">Firma Kontak</attribute>
+                <attribute name="invisible">False</attribute>
+            </xpath>
+
+            <!-- 9. Kontak e-posta ve telefon: partner_id seçildiğinde göster (readonly) -->
+            <xpath expr="//group[@name='opportunity_partner']/field[@name='partner_id']" position="after">
+                <label for="contact_email" class="oe_inline" invisible="not partner_id"/>
+                <div class="o_row o_row_readonly" invisible="not partner_id">
+                    <field name="contact_email" widget="email" readonly="1"/>
+                </div>
+                <label for="contact_phone" class="oe_inline" invisible="not partner_id"/>
+                <div class="o_row o_row_readonly" invisible="not partner_id">
+                    <field name="contact_phone" widget="phone" readonly="1"/>
+                </div>
+            </xpath>
+
+            <!-- ═══════════════════════════════════════════════════════════
+                 Diğer özelleştirmeler
+                 ═══════════════════════════════════════════════════════════ -->
+
+            <!-- Kaybedildi / Tamamlandı / Fatura ribbon: stage_is_* alanlarını ekle ve ribbon göster -->
+            <xpath expr="//field[@name='active']" position="after">
+                <field name="stage_is_lost" invisible="1"/>
+                <field name="stage_is_completed" invisible="1"/>
+                <field name="stage_is_invoice" invisible="1"/>
+            </xpath>
+            <xpath expr="(//widget[@name='web_ribbon'])[last()]" position="after">
+                <widget name="web_ribbon" title="Kaybedildi" bg_color="text-bg-danger" invisible="won_status == 'lost' or not stage_is_lost"/>
+                <widget name="web_ribbon" title="Tamamlandı" bg_color="text-bg-success" invisible="not stage_is_completed"/>
+                <widget name="web_ribbon" title="Fatura" bg_color="text-bg-success" invisible="not stage_is_invoice"/>
+            </xpath>
+
+            <!-- Ürünler sekmesi -->
+            <xpath expr="//notebook" position="inside">
+                <page string="Ürünler" name="crm_products">
+                    <field name="product_line_ids" nolabel="1">
+                        <list editable="bottom">
+                            <field name="sequence" widget="handle"/>
+                            <field name="product_id"/>
+                            <field name="name"/>
+                            <field name="product_uom_qty"/>
+                            <field name="price_unit"/>
+                        </list>
+                        <form>
+                            <group>
+                                <field name="product_id"/>
+                                <field name="name"/>
+                                <field name="product_uom_qty"/>
+                                <field name="price_unit"/>
+                            </group>
+                        </form>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Quick create formunda kontak alanında firma adı prefix'ini gizle -->
+    <record id="crm_quick_create_partner_hide_company" model="ir.ui.view">
+        <field name="name">crm.lead.quick_create.partner.hide.company</field>
+        <field name="model">crm.lead</field>
+        <field name="inherit_id" ref="crm.quick_create_opportunity_form"/>
+        <field name="arch" type="xml">
+            <!-- partner_id context'inde partner_display_name_hide_company: True sabit yap -->
+            <xpath expr="//field[@name='partner_id']" position="attributes">
+                <attribute name="context">{'res_partner_search_mode': type == 'opportunity' and 'customer' or False, 'partner_display_name_hide_company': True, 'default_company_name': not commercial_partner_id and type == 'opportunity' and partner_name, 'default_name': contact_name or partner_name, 'default_is_company': False, 'default_type': 'contact', 'default_phone': phone, 'default_email': email_from, 'default_parent_id': commercial_partner_id, 'default_user_id': user_id, 'default_team_id': team_id, 'show_vat': False}</attribute>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="crm_lead_kanban_clean_setup" model="ir.ui.view">
+        <field name="name">crm.lead.kanban.clean.setup</field>
+        <field name="model">crm.lead</field>
+        <field name="inherit_id" ref="crm.crm_case_kanban_view_leads"/>
+        <field name="arch" type="xml">
+            <xpath expr="//kanban" position="inside">
+                <field name="stage_is_lost"/>
+                <field name="stage_is_completed"/>
+                <field name="stage_is_invoice"/>
+                <field name="partner_name"/>
+                <field name="contact_name"/>
+            </xpath>
+            <xpath expr="(//widget[@name='web_ribbon'])[last()]" position="after">
+                <widget name="web_ribbon" title="Kaybedildi" bg_color="text-bg-danger" invisible="won_status == 'lost' or not stage_is_lost"/>
+                <widget name="web_ribbon" title="Tamamlandı" bg_color="text-bg-success" invisible="not stage_is_completed"/>
+                <widget name="web_ribbon" title="Fatura" bg_color="text-bg-success" invisible="not stage_is_invoice"/>
+            </xpath>
+            <!-- Kanban kartında partner_id yerine partner_name (firma) ve contact_name (kontak) ayrı göster -->
+            <xpath expr="//field[@name='partner_id'][@class='ms-2 text-truncate']" position="replace">
+                <div class="ms-2 d-flex flex-column text-truncate lh-sm">
+                    <field name="partner_name" class="text-truncate fw-semibold" invisible="not partner_name" nolabel="1"/>
+                    <field name="contact_name" class="text-truncate small" invisible="not contact_name" nolabel="1"/>
+                    <!-- hiçbiri yoksa fallback olarak partner_id göster -->
+                    <field name="partner_id" class="text-truncate" invisible="partner_name or contact_name" nolabel="1"/>
+                </div>
+            </xpath>
+        </field>
+    </record>
+</odoo>

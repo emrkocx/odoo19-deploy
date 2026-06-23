@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_currency_form_inherit_tcmb_effective_rates" model="ir.ui.view">
+        <field name="name">res.currency.form.inherit.tcmb.effective.rates</field>
+        <field name="model">res.currency</field>
+        <field name="inherit_id" ref="base.view_currency_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='rates']//list/field[@name='inverse_company_rate']" position="after">
+                <field name="tcmb_effective_buying" optional="show" readonly="1"/>
+                <field name="tcmb_effective_selling" optional="show" readonly="1"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,3 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_customer_statement_wizard,coflow.customer.statement.wizard,model_coflow_customer_statement_wizard,group_customer_statement_user,1,1,1,1
+access_customer_statement_line,coflow.customer.statement.line,model_coflow_customer_statement_line,group_customer_statement_user,1,1,1,1

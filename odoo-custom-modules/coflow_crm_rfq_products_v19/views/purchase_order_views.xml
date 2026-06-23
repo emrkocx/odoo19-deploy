@@ -1,0 +1,534 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Purchase Order Form View - Add CRM Lead Field -->
+    <record id="purchase_order_form_crm_lead" model="ir.ui.view">
+        <field name="name">purchase.order.form.crm.lead</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="purchase.purchase_order_form"/>
+        <field name="priority">20</field>
+        <field name="arch" type="xml">
+            <xpath expr="//form/sheet" position="inside">
+                <widget name="web_ribbon"
+                        title="SATIS ONAYLANDI"
+                        bg_color="text-bg-success"
+                        invisible="crm_sales_approval_state != 'sale_approved_ready'"/>
+            </xpath>
+            <!-- CRM Lead field'ını Other Info bölümüne ekle -->
+            <xpath expr="//field[@name='origin']" position="after">
+                <field name="crm_lead_id"
+                       string="CRM Fırsat"
+                       options="{'no_create': True}"
+                       groups="crm.group_crm_user"/>
+                <field name="crm_sales_approval_state" readonly="1" optional="show"/>
+            </xpath>
+            <xpath expr="//field[@name='user_id']" position="after">
+                <field name="action_user_id" readonly="1"/>
+            </xpath>
+            <xpath expr="//notebook" position="inside">
+                <page string="Satış Şartları" name="sale_terms">
+                    <group col="2" groups="sales_team.group_sale_salesman,purchase.group_purchase_user">
+                        <group string="Ödeme">
+                            <field name="sale_payment_term_id" readonly="1"/>
+                            <field name="sale_advance_rate" readonly="1"/>
+                        </group>
+                        <group string="Teslimat">
+                            <field name="sale_delivery_time_days" readonly="1"/>
+                            <field name="sale_delivery_method" readonly="1"/>
+                            <field name="sale_delivery_location" readonly="1"/>
+                            <field name="sale_transportation_included" readonly="1"/>
+                            <field name="sale_installation_required" readonly="1"/>
+                        </group>
+                        <group string="Finansal">
+                            <field name="sale_vat_included" readonly="1"/>
+                        </group>
+                        <group string="Özel Şartlar">
+                            <field name="sale_special_order_terms" widget="text" nolabel="1" readonly="1"/>
+                            <field name="sale_terms" widget="text" nolabel="1"
+                                   readonly="1"
+                                   placeholder="Satış şartlarını buraya yazınız..."/>
+                        </group>
+                    </group>
+                </page>
+                <page string="Satınalma Şartları" name="purchase_terms">
+                    <group col="2" groups="sales_team.group_sale_salesman,purchase.group_purchase_user">
+                        <group string="Ödeme">
+                            <field name="purchase_payment_term_id"/>
+                            <field name="purchase_advance_rate"/>
+                        </group>
+                        <group string="Teslimat">
+                            <field name="purchase_delivery_time_days"/>
+                            <field name="purchase_delivery_method"/>
+                            <field name="purchase_delivery_location"/>
+                            <field name="purchase_transportation_included"/>
+                            <field name="purchase_installation_required"/>
+                        </group>
+                        <group string="Finansal">
+                            <field name="purchase_vat_included"/>
+                        </group>
+                        <group string="Özel Şartlar">
+                            <field name="purchase_special_order_terms" widget="text" nolabel="1"/>
+                            <field name="purchase_terms" widget="text" nolabel="1"
+                                   placeholder="Satınalma şartlarını buraya yazınız..."/>
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Purchase Order List View - Add CRM Lead Column (Optional) -->
+    <record id="purchase_order_list_crm_lead" model="ir.ui.view">
+        <field name="name">purchase.order.list.crm.lead</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="purchase.purchase_order_kpis_tree"/>
+        <field name="priority">20</field>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='partner_id']" position="after">
+                <field name="crm_lead_id" string="CRM Fırsat" optional="hide"/>
+                <field name="crm_sales_approval_state" string="Satış Onay Durumu" optional="show"/>
+                <field name="crm_stage_label" string="Etiket" widget="badge"
+                    decoration-success="crm_stage_label in ('won', 'completed', 'invoice')"
+                    decoration-danger="crm_stage_label == 'lost'"
+                    optional="hide"/>
+            </xpath>
+            <xpath expr="//field[@name='user_id']" position="after">
+                <field name="action_user_id" string="İşlemi Yapan" optional="show"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="purchase_order_form_alternatives_groups_inherit" model="ir.ui.view">
+        <field name="name">purchase.order.form.alternatives.groups.inherit</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="purchase.purchase_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='alternative_pos']" position="attributes">
+                <attribute name="string">Alternatifler</attribute>
+                <attribute name="groups"></attribute>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="purchase_order_form_skip_vendor_price_from_crm" model="ir.ui.view">
+        <field name="name">purchase.order.form.skip.vendor.price.from.crm</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="purchase.purchase_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='order_line']" position="attributes">
+                <attribute name="context">{'skip_vendor_price_from_crm': crm_lead_id}</attribute>
+            </xpath>
+            <xpath expr="//field[@name='order_line']/list" position="attributes">
+                <attribute name="decoration-success">crm_sale_confirmed_state</attribute>
+                <attribute name="decoration-muted">not crm_sale_confirmed_state</attribute>
+            </xpath>
+            <xpath expr="//field[@name='order_line']/list/field[@name='product_id']" position="after">
+                <field name="crm_sale_confirmed_state" string="OK" widget="boolean" optional="show" width="60px" readonly="1"/>
+            </xpath>
+            <xpath expr="//field[@name='order_line']/list/field[@name='product_id']" position="attributes">
+                <attribute name="widget">purchase_product_code_name</attribute>
+                <attribute name="context">{'partner_id': parent.partner_id, 'quantity': product_qty, 'company_id': parent.company_id, 'coflow_short_display_name': True}</attribute>
+                <attribute name="optional">show</attribute>
+            </xpath>
+            <xpath expr="//field[@name='order_line']/list/field[@name='product_qty']" position="replace">
+                <field name="product_qty"
+                       widget="float"
+                       options="{'digits': [16, 0]}"
+                       optional="show"
+                       readonly="is_downpayment"/>
+            </xpath>
+            <xpath expr="//field[@name='order_line']/list/field[@name='discount']" position="attributes">
+                <attribute name="widget">float</attribute>
+                <attribute name="options">{'digits': [16, 0]}</attribute>
+                <attribute name="string">İnd.%</attribute>
+                <attribute name="optional">show</attribute>
+            </xpath>
+            <xpath expr="//field[@name='order_line']/list/field[@name='price_unit']" position="attributes">
+                <attribute name="column_invisible">1</attribute>
+            </xpath>
+            <xpath expr="//field[@name='order_line']/list/field[@name='price_unit']" position="after">
+                <field name="line_price_unit" widget="grouped_float_input" optional="show" options="{'digits': [16, 3]}"/>
+                <field name="line_currency_id" string="Para Birimi" optional="show"/>
+                <field name="line_price_unit_try" widget="grouped_float_input" optional="show" options="{'digits': [16, 3]}"/>
+                <field name="tl_karsiligi" widget="grouped_float_input" string="Birim Fiyat TL Karşılığı" readonly="1" optional="show" options="{'digits': [16, 3]}"/>
+                <field name="discounted_tl_karsiligi" widget="grouped_float_input" string="İndirimli Birim Fiyat TL Karşılığı" readonly="1" optional="show" options="{'digits': [16, 3]}"/>
+            </xpath>
+            <xpath expr="//field[@name='order_line']/list/field[@name='price_subtotal']" position="attributes">
+                <attribute name="column_invisible">1</attribute>
+            </xpath>
+            <xpath expr="//field[@name='order_line']/list/field[@name='price_subtotal']" position="after">
+                <field name="line_price_subtotal"
+                       widget="monetary_after"
+                       string="KDV Hariç Net Toplam"
+                       optional="show"
+                       class="o_monetary_after_fix"
+                       options="{'currency_field': 'line_currency_id'}"/>
+                <field name="line_price_total"
+                       widget="monetary_after"
+                       string="KDV Dahil Toplam"
+                       optional="show"
+                       class="o_monetary_after_fix"
+                       options="{'currency_field': 'line_currency_id'}"/>
+                <field name="line_net_subtotal_try"
+                       widget="monetary_after"
+                       string="KDV Hariç Net Toplam (TL)"
+                       readonly="1"
+                       optional="show"
+                       class="o_monetary_after_fix"
+                       options="{'currency_field': 'tl_currency_id'}"/>
+                <field name="price_total_try"
+                       widget="monetary_after"
+                       string="KDV Dahil Toplam (TL)"
+                       optional="show"
+                       class="o_monetary_after_fix"
+                       options="{'currency_field': 'tl_currency_id'}"/>
+                <field name="tl_currency_id" column_invisible="1"/>
+            </xpath>
+            <xpath expr="//field[@name='order_line']/list/field[@name='product_uom_id']" position="attributes">
+                <attribute name="groups"></attribute>
+                <attribute name="string">Birim</attribute>
+                <attribute name="optional">show</attribute>
+                <attribute name="width">55px</attribute>
+            </xpath>
+            <xpath expr="//field[@name='order_line']/list/field[@name='date_planned']" position="attributes">
+                <attribute name="required">0</attribute>
+                <attribute name="force_save">0</attribute>
+            </xpath>
+            <xpath expr="//field[@name='order_line']/form//field[@name='date_planned']" position="attributes">
+                <attribute name="required">0</attribute>
+            </xpath>
+            <xpath expr="//field[@name='tax_totals']" position="before">
+                <field name="amount_discount_total" invisible="1"/>
+                <field name="has_discount_total" invisible="1"/>
+            </xpath>
+            <xpath expr="//field[@name='order_line']/list/field[@name='tax_ids']" position="attributes">
+                <attribute name="string">KDV Oranı</attribute>
+                <attribute name="optional">show</attribute>
+            </xpath>
+            <xpath expr="//field[@name='order_line']/list/field[@name='tax_ids']" position="after">
+                <field name="effective_tax_rate" column_invisible="1"/>
+            </xpath>
+            <xpath expr="//field[@name='order_line']/list/field[@name='product_id']" position="after">
+                <field name="ttf_description" string="Açıklama" optional="show"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="purchase_order_form_add_compare_button" model="ir.ui.view">
+        <field name="name">purchase.order.form.add.compare.button</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="purchase.purchase_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_compare_alternative_lines"
+                        type="object"
+                        class="oe_stat_button"
+                        icon="fa-bar-chart"
+                        invisible="not crm_lead_id">
+                    <div class="o_field_statinfo">
+                        <span class="o_stat_text">Mukayese</span>
+                    </div>
+                </button>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="purchase_order_line_form_line_currency" model="ir.ui.view">
+        <field name="name">purchase.order.line.form.line.currency</field>
+        <field name="model">purchase.order.line</field>
+        <field name="inherit_id" ref="purchase.purchase_order_line_form2"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='name']" position="after">
+                <field name="ttf_description" widget="text"/>
+            </xpath>
+            <xpath expr="//field[@name='product_qty']" position="replace">
+                <field name="product_qty" widget="float" options="{'digits': [16, 0]}" readonly="1"/>
+            </xpath>
+            <xpath expr="//field[@name='price_unit']" position="after">
+                <field name="discount" widget="float" options="{'digits': [16, 0]}"/>
+            </xpath>
+            <xpath expr="//field[@name='price_unit']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//field[@name='price_unit']" position="after">
+                <field name="line_price_unit" widget="grouped_float_input" options="{'digits': [16, 3]}"/>
+                <field name="line_currency_id" string="Para Birimi"/>
+                <field name="effective_tax_rate" invisible="1"/>
+                <field name="line_price_unit_try" widget="grouped_float_input" readonly="1" options="{'digits': [16, 3]}"/>
+                <field name="line_price_subtotal"
+                       widget="monetary_after"
+                       string="KDV Hariç Net Toplam"
+                       readonly="1"
+                       class="o_monetary_after_fix"
+                       options="{'currency_field': 'line_currency_id'}"/>
+                <field name="line_price_total"
+                       widget="monetary_after"
+                       string="KDV Dahil Toplam"
+                       readonly="1"
+                       class="o_monetary_after_fix"
+                       options="{'currency_field': 'line_currency_id'}"/>
+                <field name="line_net_subtotal_try"
+                       widget="monetary_after"
+                       string="KDV Hariç Net Toplam (TL)"
+                       readonly="1"
+                       class="o_monetary_after_fix"
+                       options="{'currency_field': 'tl_currency_id'}"/>
+                <field name="price_total_try"
+                       widget="monetary_after"
+                       string="KDV Dahil Toplam (TL)"
+                       readonly="1"
+                       class="o_monetary_after_fix"
+                       options="{'currency_field': 'tl_currency_id'}"/>
+                <field name="tl_currency_id" invisible="1"/>
+                <field name="tl_karsiligi" widget="grouped_float_input" string="Birim Fiyat TL Karşılığı" readonly="1" options="{'digits': [16, 3]}"/>
+                <field name="discounted_tl_karsiligi" widget="grouped_float_input" string="İndirimli Birim Fiyat TL Karşılığı" readonly="1" options="{'digits': [16, 3]}"/>
+            </xpath>
+        </field>
+    </record>
+
+
+    <!-- Purchase Order Search View - Filter by CRM Lead -->
+    <record id="purchase_order_search_crm_lead" model="ir.ui.view">
+        <field name="name">purchase.order.search.crm.lead</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="purchase.view_purchase_order_filter"/>
+        <field name="priority">20</field>
+        <field name="arch" type="xml">
+            <xpath expr="//filter[@name='my_purchases']" position="after">
+                <separator/>
+                <filter name="has_crm_lead"
+                        string="CRM Fırsatlı"
+                        domain="[('crm_lead_id', '!=', False)]"/>
+                <filter name="no_crm_lead"
+                        string="CRM Fırsatsız"
+                        domain="[('crm_lead_id', '=', False)]"/>
+                <filter name="sale_approved_ready"
+                        string="Sipariş Geçilebilir"
+                        domain="[('crm_sales_approval_state', '=', 'sale_approved_ready')]"/>
+            </xpath>
+            <xpath expr="//group" position="inside">
+                <filter name="group_crm_lead"
+                        string="CRM Fırsat"
+                        context="{'group_by': 'crm_lead_id'}"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="purchase_order_line_search_crm_selected" model="ir.ui.view">
+        <field name="name">purchase.order.line.search.crm.selected</field>
+        <field name="model">purchase.order.line</field>
+        <field name="inherit_id" ref="purchase.purchase_order_line_search"/>
+        <field name="priority">30</field>
+        <field name="arch" type="xml">
+            <xpath expr="//filter[@name='hide_cancelled']" position="after">
+                <filter name="crm_selected"
+                        string="Seçili"
+                        domain="[('crm_alt_selected_state', '=', True)]"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="purchase_order_line_compare_search_crm" model="ir.ui.view">
+        <field name="name">purchase.order.line.compare.search.crm</field>
+        <field name="model">purchase.order.line</field>
+        <field name="arch" type="xml">
+            <search string="CRM Mukayese Ara">
+                <field name="product_id"/>
+                <field name="partner_id" string="Tedarikçi"/>
+                <field name="order_id" string="Referans"/>
+                <field name="name" string="Açıklama"/>
+                <field name="state" string="Durum"/>
+                <field name="date_planned" string="Beklenen Geliş Tarihi"/>
+                <filter name="crm_selected"
+                        string="Seçili"
+                        domain="[('crm_alt_selected_state', '=', True)]"/>
+                <filter name="hide_cancelled"
+                        string="İptalleri Gizle"
+                        domain="[('state', '!=', 'cancel')]"/>
+                <filter name="purchase_state"
+                        string="Siparişe Dönüşen"
+                        domain="[('state', '=', 'purchase')]"/>
+                <filter name="filter_date_planned"
+                        string="Beklenen Geliş Tarihi"
+                        date="date_planned"
+                        default_period="month"/>
+                <group>
+                    <filter name="groupby_product"
+                            string="Ürün"
+                            domain="[]"
+                            context="{'group_by': 'product_id'}"/>
+                    <filter name="groupby_supplier"
+                            string="Tedarikçi"
+                            domain="[]"
+                            context="{'group_by': 'partner_id'}"/>
+                    <filter name="groupby_order"
+                            string="Referans"
+                            domain="[]"
+                            context="{'group_by': 'order_id'}"/>
+                    <filter name="groupby_state"
+                            string="Durum"
+                            domain="[]"
+                            context="{'group_by': 'state'}"/>
+                    <filter name="groupby_date_planned"
+                            string="Beklenen Geliş Tarihi"
+                            domain="[]"
+                            context="{'group_by': 'date_planned'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_purchase_order_line_sync_to_crm" model="ir.actions.server">
+        <field name="name">CRM Mukayese'ye Aktar</field>
+        <field name="model_id" ref="purchase.model_purchase_order_line"/>
+        <field name="binding_model_id" ref="purchase.model_purchase_order_line"/>
+        <field name="binding_view_types">list</field>
+        <field name="state">code</field>
+        <field name="code">action = records.action_sync_to_crm_mukayese()</field>
+    </record>
+
+    <record id="purchase_order_line_compare_tree_inherit_crm_sync" model="ir.ui.view">
+        <field name="name">purchase.order.line.compare.list.crm.sync</field>
+        <field name="model">purchase.order.line</field>
+        <field name="inherit_id" ref="purchase_requisition.purchase_order_line_compare_tree"/>
+        <field name="priority">9999</field>
+        <field name="arch" type="xml">
+            <xpath expr="//list" position="replace">
+                <list string="Satınalma Sipariş Satırları"
+                    decoration-muted="state in ['cancel', 'purchase']"
+                    create="0" delete="0" editable="bottom" expand="1"
+                    js_class="purchase_order_line_compare">
+                    <header>
+                        <button name="action_clear_quantities" string="Seçimi Temizle" type="object" class="o_clear_qty_buttons"/>
+                        <button name="action_open_user_note_wizard"
+                            string="MKF Açıklaması"
+                            type="object"
+                            class="btn-secondary"
+                            icon="fa-sticky-note-o"
+                            groups="purchase.group_purchase_user,coflow_crm_rfq_products_v19.group_purchase_rfq"/>
+                        <button name="action_print_mkf_from_purchase_line"
+                            string="MKF Yazdir"
+                            type="object"
+                            class="btn-secondary"
+                            icon="fa-print"
+                            groups="purchase.group_purchase_user,coflow_crm_rfq_products_v19.group_purchase_rfq"/>
+                        <button name="action_sync_to_crm_mukayese"
+                            string="CRM Mukayese'ye Aktar"
+                            type="object"
+                            class="btn-primary"
+                            groups="purchase.group_purchase_user"/>
+                    </header>
+                    <field name="product_id" widget="many2one_code_name" readonly="1"/>
+                    <field name="preselection_state" string="Ön Seçim" widget="boolean_toggle"/>
+                    <field name="crm_sale_confirmed_state" string="OK" widget="boolean" readonly="1"/>
+                    <field name="partner_id" string="Tedarikçi"/>
+                    <field name="order_id" string="Referans" readonly="1"/>
+                    <field name="state" readonly="1"/>
+                    <field name="name" readonly="1" class="coflow-alt-description-field"/>
+                    <field name="delivery_time_days" string="Teslim Süresi&#10;(Gün)" readonly="1"/>
+                    <field name="product_qty" readonly="1"/>
+                    <field name="product_uom_id" widget="many2one_uom" string="Birim" readonly="1"/>
+                    <field name="price_unit_try" widget="grouped_float_input" string="Birim Fiyat (TL)" readonly="1" options="{'digits': [16, 3]}"/>
+                    <field name="price_subtotal_try" widget="grouped_float_input" string="KDV Hariç Net Toplam (TL)" readonly="1" options="{'digits': [16, 3]}"/>
+                    <field name="currency_id" column_invisible="True"/>
+                    <field name="price_total_try"
+                           string="KDV Dahil Toplam (TL)"
+                           widget="monetary_after"
+                           readonly="1"
+                           class="o_monetary_after_fix"
+                           options="{'currency_field': 'tl_currency_id'}"/>
+                    <field name="tl_currency_id" column_invisible="True"/>
+                    <field name="company_currency_id" column_invisible="True"/>
+                </list>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="purchase_order_line_compare_tree_try" model="ir.ui.view">
+        <field name="name">purchase.order.line.compare.list.try</field>
+        <field name="model">purchase.order.line</field>
+        <field name="priority">10000</field>
+        <field name="arch" type="xml">
+            <list string="Satınalma Sipariş Satırları"
+                decoration-muted="state in ['cancel', 'purchase']"
+                create="0" delete="0" editable="bottom" expand="1"
+                js_class="purchase_order_line_compare">
+                <header>
+                    <button name="action_clear_quantities" string="Seçimi Temizle" type="object" class="o_clear_qty_buttons"/>
+                    <button name="action_open_user_note_wizard"
+                        string="MKF Açıklaması"
+                        type="object"
+                        class="btn-secondary"
+                        icon="fa-sticky-note-o"
+                        groups="purchase.group_purchase_user,coflow_crm_rfq_products_v19.group_purchase_rfq"/>
+                    <button name="action_print_mkf_from_purchase_line"
+                        string="MKF Yazdir"
+                        type="object"
+                        class="btn-secondary"
+                        icon="fa-print"
+                        groups="purchase.group_purchase_user,coflow_crm_rfq_products_v19.group_purchase_rfq"/>
+                    <button name="action_sync_to_crm_mukayese"
+                        string="CRM Mukayese'ye Aktar"
+                        type="object"
+                        class="btn-primary"
+                        groups="purchase.group_purchase_user"/>
+                </header>
+                <field name="product_id" widget="many2one_code_name" readonly="1"/>
+                <field name="preselection_state" string="Ön Seçim" widget="boolean_toggle"/>
+                <field name="crm_sale_confirmed_state" string="OK" widget="boolean" readonly="1"/>
+                <field name="partner_id" string="Tedarikçi"/>
+                <field name="order_id" string="Referans" readonly="1"/>
+                <field name="state" readonly="1"/>
+                <field name="name" readonly="1" class="coflow-alt-description-field"/>
+                <field name="delivery_time_days" string="Teslim Süresi&#10;(Gün)" readonly="1"/>
+                <field name="product_qty" readonly="1"/>
+                <field name="product_uom_id" widget="many2one_uom" string="Birim" readonly="1"/>
+                <field name="price_unit_try" widget="grouped_float_input" string="Birim Fiyat (TL)" readonly="1" options="{'digits': [16, 3]}"/>
+                <field name="price_subtotal_try" widget="grouped_float_input" string="KDV Hariç Net Toplam (TL)" readonly="1" options="{'digits': [16, 3]}"/>
+                <field name="currency_id" column_invisible="True"/>
+                <field name="price_total_try"
+                       string="KDV Dahil Toplam (TL)"
+                       widget="monetary_after"
+                       readonly="1"
+                       class="o_monetary_after_fix"
+                       options="{'currency_field': 'tl_currency_id'}"/>
+                <field name="tl_currency_id" column_invisible="True"/>
+                <field name="company_currency_id" column_invisible="True"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="purchase_history_tree_inherit_unit_price_sort" model="ir.ui.view">
+        <field name="name">purchase.history.list.unit.price.sort</field>
+        <field name="model">purchase.order.line</field>
+        <field name="inherit_id" ref="purchase.purchase_history_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='product_uom_qty']" position="after">
+                <field name="product_uom_id" string="Birim"/>
+            </xpath>
+            <xpath expr="//field[@name='price_unit_product_uom']" position="replace">
+                <field name="price_unit_product_uom_try" widget="grouped_float_input" string="Birim Fiyat (TL)" options="{'digits': [16, 3]}"/>
+            </xpath>
+            <xpath expr="//field[@name='price_subtotal']" position="replace">
+                <field name="price_subtotal_try" widget="grouped_float_input" string="Vergisiz Toplam (TL)" options="{'digits': [16, 3]}"/>
+            </xpath>
+            <xpath expr="//field[@name='state']" position="before">
+                <field name="price_total_try" widget="grouped_float_input" string="Toplam (TL)" optional="show" options="{'digits': [16, 3]}"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="purchase_order_form_line_price_unit_try_label_purchase_user" model="ir.ui.view">
+        <field name="name">purchase.order.form.line.price.unit.try.label.purchase.user</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="coflow_crm_rfq_products_v19.purchase_order_form_skip_vendor_price_from_crm"/>
+        <field name="priority">260</field>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='order_line']/list/field[@name='line_price_unit_try']" position="replace">
+                <field name="line_price_unit_try" widget="grouped_float_input" string="Döviz Kuru" optional="show" groups="purchase.group_purchase_user" options="{'digits': [16, 3]}"/>
+                <field name="line_price_unit_try" widget="grouped_float_input" optional="show" groups="!purchase.group_purchase_user" options="{'digits': [16, 3]}"/>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

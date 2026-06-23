@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="paperformat_purchase_order_ttf_v2" model="report.paperformat">
+        <field name="name">TTF A4 V2</field>
+        <field name="default" eval="False"/>
+        <field name="format">A4</field>
+        <field name="orientation">Portrait</field>
+        <field name="margin_top">10</field>
+        <field name="margin_bottom">32</field>
+        <field name="margin_left">8</field>
+        <field name="margin_right">8</field>
+        <field name="header_line" eval="False"/>
+        <field name="header_spacing">5</field>
+        <field name="dpi">90</field>
+    </record>
+
+    <record id="action_report_purchase_order_ttf_v2" model="ir.actions.report">
+        <field name="name">TTF Yazdır</field>
+        <field name="model">purchase.order</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">coflow_crm_rfq_products_v19.ttf_template_v3</field>
+        <field name="report_file">coflow_crm_rfq_products_v19.ttf_template_v3</field>
+        <field name="binding_model_id" eval="False"/>
+        <field name="binding_type">action</field>
+        <field name="paperformat_id" ref="coflow_crm_rfq_products_v19.paperformat_purchase_order_ttf_v2"/>
+        <field name="print_report_name">'%s' % (object._get_tsf_reference_name() or '')</field>
+    </record>
+
+    <record id="action_report_purchase_order_ttf_v3" model="ir.actions.report">
+        <field name="name">TTF Yazdır</field>
+        <field name="model">purchase.order</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">coflow_crm_rfq_products_v19.ttf_template_v3</field>
+        <field name="report_file">coflow_crm_rfq_products_v19.ttf_template_v3</field>
+        <field name="binding_model_id" ref="purchase.model_purchase_order"/>
+        <field name="binding_type">report</field>
+        <field name="paperformat_id" ref="coflow_crm_rfq_products_v19.paperformat_purchase_order_ttf_v2"/>
+        <field name="print_report_name">'%s' % (object._get_ttf_reference_name() or '')</field>
+    </record>
+
+    <record id="purchase.action_report_purchase_order" model="ir.actions.report">
+        <field name="report_name">coflow_crm_rfq_products_v19.sf_template_v1</field>
+        <field name="report_file">coflow_crm_rfq_products_v19.sf_template_v1</field>
+        <field name="paperformat_id" ref="coflow_crm_rfq_products_v19.paperformat_purchase_order_ttf_v2"/>
+        <field name="print_report_name">'%s' % (object._get_ttf_reference_name() or '')</field>
+    </record>
+
+</odoo>

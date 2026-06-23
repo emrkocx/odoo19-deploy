@@ -1,0 +1,646 @@
+.o_field_widget.o_monetary_after_fix.o_field_monetary_after {
+    width: 100%;
+    white-space: nowrap;
+}
+
+/* Odoo 19 standard monetary widget:
+   keep currency symbol fixed on the right while typing/editing in forms/lists. */
+.o_field_widget.o_field_monetary {
+    white-space: nowrap;
+}
+
+.o_field_widget.o_field_monetary .text-nowrap.d-inline-flex.position-relative {
+    width: 100%;
+    min-width: 0;
+    align-items: baseline;
+}
+
+.o_field_widget.o_field_monetary .text-nowrap.d-inline-flex.position-relative > input.o_input {
+    flex: 1 1 auto;
+    width: 100%;
+    min-width: 0;
+    padding-inline-start: 2.4rem;
+    padding-inline-end: 2.4rem;
+}
+
+.o_field_widget.o_field_monetary .text-nowrap.d-inline-flex.position-relative > .o_input.position-absolute {
+    inset-inline-start: 0;
+    inset-inline-end: 0;
+    width: 100%;
+    min-width: 0;
+    pointer-events: none;
+}
+
+/* Suffix currencies (TRY/EUR shown on the right): keep overlay content right-aligned */
+.o_field_widget.o_field_monetary .text-nowrap.d-inline-flex.position-relative:has(> input.o_input + span.opacity-0:last-child) > .o_input.position-absolute {
+    justify-content: flex-end;
+}
+
+/* Prefix currencies (USD shown on the left): keep overlay content left-aligned */
+.o_field_widget.o_field_monetary .text-nowrap.d-inline-flex.position-relative:has(> span.opacity-0:first-child):not(:has(> input.o_input + span.opacity-0:last-child)) > .o_input.position-absolute {
+    justify-content: flex-start;
+}
+
+.o_field_widget.o_field_monetary .text-nowrap.d-inline-flex.position-relative > .o_input.position-absolute .o_monetary_ghost_value {
+    overflow: hidden;
+    text-overflow: clip;
+}
+
+/* Reserve stable space for trailing currency symbol so it doesn't shift left/right. */
+.o_field_widget.o_field_monetary .text-nowrap.d-inline-flex.position-relative > .opacity-0:last-child {
+    display: inline-block;
+    min-width: 1.8rem;
+    text-align: right;
+}
+
+/* Prefix currency symbol ($) cases: keep left-side symbol slot fixed too */
+.o_field_widget.o_field_monetary .text-nowrap.d-inline-flex.position-relative > .opacity-0:first-child {
+    display: inline-block;
+    min-width: 1.8rem;
+    text-align: left;
+}
+
+.o_field_widget.o_monetary_after_fix.o_field_monetary_after .text-nowrap.d-inline-flex.position-relative {
+    width: 100%;
+    min-width: 0;
+}
+
+.o_field_widget.o_monetary_after_fix.o_field_monetary_after .text-nowrap.d-inline-flex.position-relative > input.o_input {
+    flex: 1 1 auto;
+    width: 100%;
+    min-width: 0;
+    padding-inline-start: 2.4rem;
+    padding-inline-end: 2.4rem;
+}
+
+.o_field_widget.o_monetary_after_fix.o_field_monetary_after .text-nowrap.d-inline-flex.position-relative > .o_input.position-absolute {
+    inset-inline-start: 0;
+    inset-inline-end: 0;
+    width: 100%;
+    min-width: 0;
+    pointer-events: none;
+}
+
+/* monetary_after suffix currencies (TRY/EUR shown on the right) */
+.o_field_widget.o_monetary_after_fix.o_field_monetary_after .text-nowrap.d-inline-flex.position-relative:has(> input.o_input + span.opacity-0:last-child) > .o_input.position-absolute {
+    justify-content: flex-end;
+}
+
+/* monetary_after prefix currencies (USD shown on the left) */
+.o_field_widget.o_monetary_after_fix.o_field_monetary_after .text-nowrap.d-inline-flex.position-relative:has(> span.opacity-0:first-child):not(:has(> input.o_input + span.opacity-0:last-child)) > .o_input.position-absolute {
+    justify-content: flex-start;
+}
+
+.o_field_widget.o_monetary_after_fix.o_field_monetary_after .text-nowrap.d-inline-flex.position-relative > .o_input.position-absolute .o_monetary_ghost_value {
+    overflow: hidden;
+    text-overflow: clip;
+}
+
+/* Keep trailing symbol locked at the right edge while editing */
+.o_field_widget.o_monetary_after_fix.o_field_monetary_after .text-nowrap.d-inline-flex.position-relative > .opacity-0:last-child {
+    display: inline-block;
+    min-width: 1.8rem;
+    text-align: right;
+}
+
+.o_field_widget.o_monetary_after_fix.o_field_monetary_after .text-nowrap.d-inline-flex.position-relative > .opacity-0:first-child {
+    display: inline-block;
+    min-width: 1.8rem;
+    text-align: left;
+}
+
+/* CRM Mukayese tab: hide Odoo list footer totals (tooltip/question-mark style).
+   A clearer KDV Hariç/KDV Dahil summary block is rendered under the list. */
+div[name="alternative_product_ids"] .o_list_footer {
+    display: none !important;
+}
+
+div[name="alternative_product_ids"] .o_list_table {
+    table-layout: fixed !important;
+    width: 100% !important;
+}
+
+div[name="alternative_product_ids"] .o_list_table th[data-name="name"],
+div[name="alternative_product_ids"] .o_list_table td[data-name="name"] {
+    width: 18rem !important;
+    min-width: 18rem !important;
+    max-width: 18rem !important;
+    vertical-align: top;
+}
+
+div[name="alternative_product_ids"] .o_list_table td[data-name="name"] .o_field_widget,
+div[name="alternative_product_ids"] .o_list_table td[data-name="name"] .o_field_text,
+div[name="alternative_product_ids"] .o_list_table td[data-name="name"] .o_input,
+div[name="alternative_product_ids"] .o_list_table td[data-name="name"] a,
+div[name="alternative_product_ids"] .o_list_table td[data-name="name"] span,
+div[name="alternative_product_ids"] .o_list_table td[data-name="name"] div {
+    max-width: 100% !important;
+    word-break: break-word;
+}
+
+div[name="alternative_product_ids"] .o_list_table td[data-name="name"] textarea.o_input {
+    height: 7.75rem !important;
+    min-height: 7.75rem !important;
+    max-height: 7.75rem !important;
+    overflow-y: auto !important;
+    resize: none !important;
+}
+
+.coflow-crm-alt-summary-wrap {
+    padding-right: 0.75rem;
+}
+
+.coflow-crm-alt-summary-table td {
+    vertical-align: middle;
+    white-space: nowrap;
+}
+
+/* RFQ / PO products tab: allow long column headers to wrap to two lines */
+.o_purchase_order .o_field_x2many .o_list_table:has(thead th[data-name="line_currency_id"]) thead th {
+    height: auto !important;
+    min-height: 2.8rem;
+    white-space: normal !important;
+    vertical-align: middle;
+    padding-top: 0.35rem;
+    padding-bottom: 0.35rem;
+}
+
+.o_purchase_order .o_field_x2many .o_list_table:has(thead th[data-name="line_currency_id"]) thead th > .d-flex {
+    align-items: flex-start !important;
+    min-height: 2.2rem;
+}
+
+.o_purchase_order .o_field_x2many .o_list_table:has(thead th[data-name="line_currency_id"]) thead th > .d-flex > span.text-truncate {
+    white-space: normal !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
+    line-height: 1.15;
+    display: block;
+    word-break: break-word;
+}
+
+.o_purchase_order .o_field_x2many .o_list_table:has(thead th[data-name="line_currency_id"]) thead th .o_list_header_label_spacer,
+.o_purchase_order .o_field_x2many .o_list_table:has(thead th[data-name="line_currency_id"]) thead th .o_list_sortable_icon {
+    align-self: flex-start;
+    margin-top: 0.1rem;
+}
+
+/* RFQ / PO products tab: widen editable TTF description, tighten quantity and UoM */
+.o_purchase_order .o_field_x2many .o_list_table:has(thead th[data-name="line_currency_id"]) th[data-name="ttf_description"],
+.o_purchase_order .o_field_x2many .o_list_table:has(thead th[data-name="line_currency_id"]) td[data-name="ttf_description"] {
+    width: 20rem !important;
+    min-width: 20rem !important;
+}
+
+.o_purchase_order .o_field_x2many .o_list_table:has(thead th[data-name="line_currency_id"]) td[data-name="ttf_description"] .o_input,
+.o_purchase_order .o_field_x2many .o_list_table:has(thead th[data-name="line_currency_id"]) td[data-name="ttf_description"] .o_field_text,
+.o_purchase_order .o_field_x2many .o_list_table:has(thead th[data-name="line_currency_id"]) td[data-name="ttf_description"] .o_field_widget {
+    min-width: 100% !important;
+}
+
+.o_purchase_order .o_field_x2many .o_list_table:has(thead th[data-name="line_currency_id"]) th[data-name="product_qty"],
+.o_purchase_order .o_field_x2many .o_list_table:has(thead th[data-name="line_currency_id"]) td[data-name="product_qty"] {
+    width: 6rem !important;
+    min-width: 6rem !important;
+    max-width: 6rem !important;
+}
+
+.o_purchase_order .o_field_x2many .o_list_table:has(thead th[data-name="line_currency_id"]) th[data-name="product_uom_id"],
+.o_purchase_order .o_field_x2many .o_list_table:has(thead th[data-name="line_currency_id"]) td[data-name="product_uom_id"] {
+    width: 5.5rem !important;
+    min-width: 5.5rem !important;
+    max-width: 5.5rem !important;
+}
+
+/* Force "Teslim Süresi (Gün)" header to display in 2 lines in compare lists */
+.o_list_table thead th[data-name="delivery_time_days"] .text-truncate,
+.o_list_table thead th[data-name="delivery_time_days"] span {
+    white-space: pre-line !important;
+    line-height: 1.15;
+}
+
+/* Sale order lines: widen TSF description, tighten quantity and UoM */
+.o_sale_order .o_field_x2many .o_list_table th[data-name="tsf_description"],
+.o_sale_order .o_field_x2many .o_list_table td[data-name="tsf_description"] {
+    width: 22rem !important;
+    min-width: 22rem !important;
+}
+
+.o_sale_order .o_field_x2many .o_list_table td[data-name="tsf_description"] .o_input,
+.o_sale_order .o_field_x2many .o_list_table td[data-name="tsf_description"] .o_field_text,
+.o_sale_order .o_field_x2many .o_list_table td[data-name="tsf_description"] .o_field_widget {
+    min-width: 100% !important;
+}
+
+.o_sale_order .o_field_x2many .o_list_table th[data-name="product_uom_qty"],
+.o_sale_order .o_field_x2many .o_list_table td[data-name="product_uom_qty"] {
+    width: 6rem !important;
+    min-width: 6rem !important;
+    max-width: 6rem !important;
+}
+
+.o_sale_order .o_field_x2many .o_list_table th[data-name="product_uom_id"],
+.o_sale_order .o_field_x2many .o_list_table td[data-name="product_uom_id"] {
+    width: 5rem !important;
+    min-width: 5rem !important;
+    max-width: 5rem !important;
+}
+
+.o_sale_order .o_list_renderer .o_list_table thead th[data-name="discounted_line_price_unit"] {
+    width: 7.4rem !important;
+    min-width: 7.4rem !important;
+    max-width: 7.4rem !important;
+    white-space: normal !important;
+}
+
+.o_sale_order .o_list_renderer .o_list_table thead th[data-name="discounted_line_price_unit"] .text-truncate {
+    white-space: normal !important;
+    overflow: visible !important;
+    text-overflow: unset !important;
+    line-height: 1.2;
+}
+
+/* CRM lead form (full access group) budget/profit summary: compact text + stable alignment */
+.coflow-crm-budget-summary-table {
+    --coflow-crm-summary-total-width: 18ch;
+    --coflow-crm-summary-currency-slot: 2.4rem;
+    border-collapse: collapse;
+    font-size: 11px;
+    line-height: 1.15;
+}
+
+.coflow-crm-budget-summary-table td {
+    vertical-align: top;
+}
+
+.coflow-crm-budget-summary-table .coflow-crm-budget-summary-label {
+    font-weight: 600;
+    font-size: 13px;
+    white-space: nowrap;
+    padding: 0 0.5rem 0.2rem 0;
+}
+
+.coflow-crm-budget-summary-table .coflow-crm-budget-summary-value {
+    display: inline-flex;
+    align-items: baseline;
+    white-space: nowrap;
+    padding: 0 0 0.2rem 0;
+}
+
+.coflow-crm-budget-summary-table tr:last-child .coflow-crm-budget-summary-label,
+.coflow-crm-budget-summary-table tr:last-child .coflow-crm-budget-summary-value {
+    padding-bottom: 0;
+}
+
+.coflow-crm-budget-summary-table .o_field_widget,
+.coflow-crm-budget-summary-table .o_field_widget span,
+.coflow-crm-budget-summary-table .o_field_widget input.o_input {
+    font-size: 11px !important;
+    line-height: 1.15;
+}
+
+.coflow-crm-budget-summary-table .o_field_widget.o_field_monetary .text-nowrap.d-inline-flex.position-relative {
+    align-items: center;
+}
+
+.coflow-crm-budget-summary-table .o_field_widget.o_field_monetary .o_input {
+    min-height: 1.35rem;
+    padding-top: 0.05rem;
+    padding-bottom: 0.05rem;
+}
+
+/* Expand editable amount fields (Beklenen Gelir / Bütçe) so typed value remains visible */
+.coflow-crm-budget-summary-table .coflow-crm-budget-summary-value .o_field_widget.o_field_monetary:not(.o_readonly_modifier) {
+    width: var(--coflow-crm-summary-total-width) !important;
+    min-width: 11rem;
+}
+
+.coflow-crm-budget-summary-table .coflow-crm-budget-summary-value .o_field_widget.o_field_monetary:not(.o_readonly_modifier).o_input_13ch {
+    width: var(--coflow-crm-summary-total-width) !important;
+}
+
+.coflow-crm-budget-summary-table .coflow-crm-budget-summary-value .o_field_widget.o_field_monetary_grouped_input,
+.coflow-crm-budget-summary-table .coflow-crm-budget-summary-value .o_field_widget.o_field_monetary_grouped_input.o_input_13ch {
+    display: inline-block;
+    width: var(--coflow-crm-summary-total-width) !important;
+    min-width: 11rem;
+    box-sizing: border-box;
+}
+
+/* Keep readonly computed values in the same visual column as editable inputs */
+.coflow-crm-budget-summary-table .coflow-crm-budget-summary-value .o_field_widget.o_field_monetary.o_readonly_modifier {
+    display: inline-block;
+    width: var(--coflow-crm-summary-total-width) !important;
+    min-width: 11rem;
+    box-sizing: border-box;
+    padding-inline-start: 0;
+    padding-inline-end: 0;
+    white-space: nowrap;
+}
+
+/* CRM lead form (sales group): keep "Beklenen Gelir" and "Bütçe" text styles consistent */
+.coflow-crm-revenue-budget-block .o_form_label,
+.coflow-crm-revenue-budget-block .coflow-crm-budget-inline-label,
+.coflow-crm-revenue-budget-block .coflow-crm-expected-inline-row .o_field_widget,
+.coflow-crm-revenue-budget-block .coflow-crm-expected-inline-row .o_field_widget input.o_input,
+.coflow-crm-revenue-budget-block .coflow-crm-expected-inline-row .o_field_widget .o_input,
+.coflow-crm-revenue-budget-block .coflow-crm-budget-inline-row .o_field_widget,
+.coflow-crm-revenue-budget-block .coflow-crm-budget-inline-row .o_field_widget input.o_input,
+.coflow-crm-revenue-budget-block .coflow-crm-budget-inline-row .o_field_widget .o_input {
+    font-size: 0.875rem !important;
+    line-height: 1.5;
+    font-weight: 500;
+    color: var(--o-main-text-color, #212529);
+}
+
+.coflow-crm-revenue-budget-block .coflow-crm-budget-inline-label.opacity-50 {
+    opacity: 1 !important;
+}
+
+.coflow-crm-revenue-budget-block .coflow-crm-budget-inline-row {
+    gap: 0;
+}
+
+.coflow-crm-revenue-budget-block {
+    --coflow-crm-inline-label-width: 13.5rem;
+    --coflow-crm-inline-total-width: 24ch;
+    --coflow-crm-inline-currency-slot: 2.4rem;
+    --coflow-crm-inline-value-width: calc(var(--coflow-crm-inline-total-width) - var(--coflow-crm-inline-currency-slot));
+}
+
+.coflow-crm-revenue-budget-block .o_form_label.oe_edit_only {
+    display: inline-block;
+    min-width: var(--coflow-crm-inline-label-width);
+    margin-bottom: 0;
+    vertical-align: baseline;
+}
+
+.coflow-crm-revenue-budget-block .coflow-crm-expected-inline-row {
+    display: inline-flex !important;
+    align-items: baseline !important;
+    margin-top: 0 !important;
+    vertical-align: baseline;
+    gap: 0;
+}
+
+.coflow-crm-revenue-budget-block .coflow-crm-expected-inline-row,
+.coflow-crm-revenue-budget-block .coflow-crm-budget-inline-row {
+    white-space: nowrap;
+}
+
+.coflow-crm-revenue-budget-block .coflow-crm-budget-inline-label {
+    min-width: var(--coflow-crm-inline-label-width);
+    text-align: left;
+}
+
+.coflow-crm-revenue-budget-block .coflow-crm-expected-inline-value.o_field_widget.o_field_monetary,
+.coflow-crm-revenue-budget-block .coflow-crm-budget-inline-value.o_field_widget.o_field_monetary,
+.coflow-crm-revenue-budget-block .coflow-crm-budget-inline-value.o_field_widget.o_field_monetary_grouped_input {
+    width: var(--coflow-crm-inline-value-width) !important;
+    min-width: var(--coflow-crm-inline-value-width) !important;
+    max-width: none;
+}
+
+.coflow-crm-revenue-budget-block .coflow-crm-expected-inline-value.o_field_widget.o_field_monetary .text-nowrap.d-inline-flex.position-relative,
+.coflow-crm-revenue-budget-block .coflow-crm-budget-inline-value.o_field_widget.o_field_monetary .text-nowrap.d-inline-flex.position-relative,
+.coflow-crm-revenue-budget-block .coflow-crm-budget-inline-value.o_field_widget.o_field_monetary_grouped_input .text-nowrap.d-inline-flex.position-relative {
+    align-items: baseline !important;
+    width: 100%;
+    min-width: 0;
+}
+
+.coflow-crm-revenue-budget-block .coflow-crm-expected-inline-value.o_field_widget.o_field_monetary input.o_input,
+.coflow-crm-revenue-budget-block .coflow-crm-budget-inline-value.o_field_widget.o_field_monetary input.o_input,
+.coflow-crm-revenue-budget-block .coflow-crm-budget-inline-value.o_field_widget.o_field_monetary_grouped_input input.o_input {
+    text-align: right;
+}
+
+/* Keep numeric text and trailing TL symbol columns aligned across both rows */
+.coflow-crm-revenue-budget-block .coflow-crm-expected-inline-value.o_field_widget.o_field_monetary .text-nowrap.d-inline-flex.position-relative > input.o_input,
+.coflow-crm-revenue-budget-block .coflow-crm-budget-inline-value.o_field_widget.o_field_monetary .text-nowrap.d-inline-flex.position-relative > input.o_input,
+.coflow-crm-revenue-budget-block .coflow-crm-budget-inline-value.o_field_widget.o_field_monetary_grouped_input .text-nowrap.d-inline-flex.position-relative > input.o_input {
+    width: 100% !important;
+    min-width: 0 !important;
+    flex: 1 1 auto !important;
+    padding-inline-start: 0 !important;
+    padding-inline-end: 0 !important;
+}
+
+.coflow-crm-revenue-budget-block .coflow-crm-expected-inline-value.o_field_widget.o_field_monetary .text-nowrap.d-inline-flex.position-relative > .o_input.position-absolute,
+.coflow-crm-revenue-budget-block .coflow-crm-budget-inline-value.o_field_widget.o_field_monetary .text-nowrap.d-inline-flex.position-relative > .o_input.position-absolute,
+.coflow-crm-revenue-budget-block .coflow-crm-budget-inline-value.o_field_widget.o_field_monetary_grouped_input .text-nowrap.d-inline-flex.position-relative > .o_input.position-absolute {
+    justify-content: flex-end !important;
+    padding-inline-start: 0;
+    padding-inline-end: 0;
+}
+
+.coflow-crm-revenue-budget-block .coflow-crm-expected-inline-value.o_field_widget.o_field_monetary.o_readonly_modifier > span {
+    display: inline-block;
+    width: 100%;
+    text-align: right;
+}
+
+.coflow-crm-revenue-budget-block .coflow-crm-budget-inline-value.o_field_widget.o_field_monetary_grouped_input .text-nowrap.d-inline-flex.position-relative > .opacity-0:last-child {
+    display: none !important;
+}
+
+.coflow-crm-revenue-budget-block .coflow-crm-inline-currency.o_field_widget {
+    display: inline-flex;
+    min-width: var(--coflow-crm-inline-currency-slot);
+    margin-inline-start: 1px;
+    white-space: nowrap;
+    justify-content: flex-start;
+}
+
+.coflow-crm-revenue-budget-block .coflow-crm-inline-currency.o_field_widget .o_field_many2one_selection,
+.coflow-crm-revenue-budget-block .coflow-crm-inline-currency.o_field_widget .o_input_dropdown,
+.coflow-crm-revenue-budget-block .coflow-crm-inline-currency.o_field_widget .o-autocomplete {
+    min-width: var(--coflow-crm-inline-currency-slot);
+}
+
+.coflow-crm-budget-summary-table .coflow-crm-budget-summary-value .coflow-crm-budget-summary-amount {
+    box-sizing: border-box;
+}
+
+.coflow-crm-budget-summary-table .coflow-crm-budget-summary-value .coflow-crm-budget-summary-amount.o_field_widget.o_field_monetary.o_readonly_modifier {
+    width: calc(var(--coflow-crm-summary-total-width) - var(--coflow-crm-summary-currency-slot)) !important;
+    min-width: calc(11rem - var(--coflow-crm-summary-currency-slot));
+}
+
+.coflow-crm-budget-summary-table .coflow-crm-budget-summary-value .coflow-crm-budget-summary-amount.o_field_widget.o_field_monetary.o_readonly_modifier > span {
+    display: inline-block;
+    width: 100%;
+    text-align: left;
+}
+
+/* Budget row uses a separate currency field, so don't reserve extra suffix space inside the amount input. */
+.coflow-crm-budget-summary-table .coflow-crm-budget-summary-value .coflow-crm-budget-summary-amount.o_field_widget.o_field_monetary_grouped_input {
+    width: calc(var(--coflow-crm-summary-total-width) - var(--coflow-crm-summary-currency-slot)) !important;
+    min-width: calc(11rem - var(--coflow-crm-summary-currency-slot));
+    margin-inline-end: 0;
+}
+
+.coflow-crm-budget-summary-table .coflow-crm-budget-summary-value .coflow-crm-budget-summary-amount.o_field_widget.o_field_monetary_grouped_input .text-nowrap.d-inline-flex.position-relative > input.o_input {
+    padding-inline-end: 0 !important;
+}
+
+.coflow-crm-budget-summary-table .coflow-crm-budget-summary-value .coflow-crm-budget-summary-amount.o_field_widget.o_field_monetary_grouped_input .text-nowrap.d-inline-flex.position-relative > .o_input.position-absolute {
+    justify-content: flex-end !important;
+    inset-inline-end: auto;
+}
+
+.coflow-crm-budget-summary-table .coflow-crm-budget-summary-value .coflow-crm-budget-summary-amount.o_field_widget.o_field_monetary_grouped_input .text-nowrap.d-inline-flex.position-relative > .opacity-0:last-child {
+    display: none !important;
+}
+
+.coflow-crm-budget-summary-table .coflow-crm-budget-summary-value .coflow-crm-budget-summary-currency.o_field_widget {
+    display: inline-flex;
+    min-width: var(--coflow-crm-summary-currency-slot);
+    white-space: nowrap;
+    justify-content: flex-start;
+    margin-inline-start: 1px;
+}
+
+.coflow-crm-budget-summary-table .coflow-crm-budget-summary-value {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+.coflow-crm-budget-summary-table .coflow-crm-budget-summary-value .coflow-crm-budget-summary-main-line {
+    width: var(--coflow-crm-summary-total-width);
+    max-width: 100%;
+    display: inline-flex;
+    align-items: baseline;
+    justify-content: flex-start;
+    line-height: 1.15;
+}
+
+.coflow-crm-budget-summary-table .coflow-crm-budget-summary-value .coflow-crm-budget-summary-kdv-note {
+    width: var(--coflow-crm-summary-total-width);
+    max-width: 100%;
+    text-align: left;
+    margin-top: 2px;
+}
+
+.coflow-crm-budget-summary-table .coflow-crm-budget-summary-value .coflow-crm-budget-summary-currency.o_field_widget .o_field_many2one_selection,
+.coflow-crm-budget-summary-table .coflow-crm-budget-summary-value .coflow-crm-budget-summary-currency.o_field_widget .o_input_dropdown,
+.coflow-crm-budget-summary-table .coflow-crm-budget-summary-value .coflow-crm-budget-summary-currency.o_field_widget .o-autocomplete {
+    min-width: var(--coflow-crm-summary-currency-slot);
+}
+
+/* Budget currency selector is editable; keep enough width so selected code (TRY/USD/EUR) is fully visible. */
+.coflow-crm-budget-summary-table .coflow-crm-budget-summary-value .coflow-crm-budget-summary-currency.o_field_widget:not(.o_readonly_modifier) {
+    min-width: 5.2rem;
+    width: 5.2rem;
+}
+
+.coflow-crm-budget-summary-table .coflow-crm-budget-summary-value .coflow-crm-budget-summary-currency.o_field_widget:not(.o_readonly_modifier) .o_field_many2one_selection,
+.coflow-crm-budget-summary-table .coflow-crm-budget-summary-value .coflow-crm-budget-summary-currency.o_field_widget:not(.o_readonly_modifier) .o_input_dropdown,
+.coflow-crm-budget-summary-table .coflow-crm-budget-summary-value .coflow-crm-budget-summary-currency.o_field_widget:not(.o_readonly_modifier) .o-autocomplete,
+.coflow-crm-budget-summary-table .coflow-crm-budget-summary-value .coflow-crm-budget-summary-currency.o_field_widget:not(.o_readonly_modifier) .o-autocomplete--input {
+    min-width: 5.2rem;
+    width: 5.2rem;
+}
+
+/* Align editable Budget row TL suffix with readonly monetary rows in manager summary table */
+.coflow-crm-budget-summary-table .coflow-crm-budget-summary-value .o_field_widget.o_field_monetary_grouped_input .text-nowrap.d-inline-flex.position-relative {
+    width: 100%;
+    min-width: 0;
+    align-items: baseline;
+}
+
+.coflow-crm-budget-summary-table .coflow-crm-budget-summary-value .o_field_widget.o_field_monetary_grouped_input .text-nowrap.d-inline-flex.position-relative > input.o_input {
+    width: 100% !important;
+    min-width: 0 !important;
+    flex: 1 1 auto !important;
+    padding-inline-start: 0 !important;
+    padding-inline-end: 2.4rem !important;
+    text-align: left !important;
+}
+
+.coflow-crm-budget-summary-table .coflow-crm-budget-summary-value .o_field_widget.o_field_monetary_grouped_input .text-nowrap.d-inline-flex.position-relative > .o_input.position-absolute {
+    justify-content: flex-end !important;
+    padding-inline-start: 0;
+    padding-inline-end: 0;
+}
+
+.coflow-crm-budget-summary-table .coflow-crm-budget-summary-value .o_field_widget.o_field_monetary_grouped_input .text-nowrap.d-inline-flex.position-relative > .opacity-0:last-child {
+    min-width: 2.4rem !important;
+    width: 2.4rem;
+    text-align: right;
+}
+
+/* Live rates popup: keep list headers fixed width for consistent alignment */
+.coflow-crm-currency-rate-popup-form div[name="rate_line_ids"] .o_list_table thead th[data-name] {
+    width: 191px !important;
+    min-width: 191px !important;
+    max-width: 191px !important;
+}
+
+/* CRM purchase comparison: force total headers to wrap into two lines */
+.o_list_renderer .o_list_table thead th[data-name="purchase_price_subtotal_display"],
+.o_list_renderer .o_list_table thead th[data-name="purchase_price_total_display"],
+.o_list_renderer .o_list_table thead th[data-name="price_subtotal_try"],
+.o_list_renderer .o_list_table thead th[data-name="price_total_try"] {
+    white-space: normal !important;
+}
+
+.o_list_renderer .o_list_table thead th[data-name="purchase_price_subtotal_display"] .text-truncate,
+.o_list_renderer .o_list_table thead th[data-name="purchase_price_total_display"] .text-truncate,
+.o_list_renderer .o_list_table thead th[data-name="price_subtotal_try"] .text-truncate,
+.o_list_renderer .o_list_table thead th[data-name="price_total_try"] .text-truncate {
+    white-space: normal !important;
+    overflow: visible !important;
+    text-overflow: unset !important;
+    line-height: 1.2;
+}
+
+.o_list_renderer .o_list_table thead th[data-name="purchase_price_subtotal_display"] {
+    width: 6.9rem !important;
+    min-width: 6.9rem !important;
+    max-width: 6.9rem !important;
+}
+
+.o_list_renderer .o_list_table thead th[data-name="purchase_price_total_display"] {
+    width: 6.9rem !important;
+    min-width: 6.9rem !important;
+    max-width: 6.9rem !important;
+}
+
+.o_list_renderer .o_list_table thead th[data-name="price_subtotal_try"] {
+    width: 7.6rem !important;
+    min-width: 7.6rem !important;
+    max-width: 7.6rem !important;
+}
+
+.o_list_renderer .o_list_table thead th[data-name="price_total_try"] {
+    width: 7.2rem !important;
+    min-width: 7.2rem !important;
+    max-width: 7.2rem !important;
+}
+
+.o_purchase_order .o_list_renderer .o_list_table thead th[data-name="line_price_subtotal"],
+.o_purchase_order .o_list_renderer .o_list_table thead th[data-name="price_total_try"] {
+    white-space: normal !important;
+}
+
+.o_purchase_order .o_list_renderer .o_list_table thead th[data-name="line_price_subtotal"] .text-truncate,
+.o_purchase_order .o_list_renderer .o_list_table thead th[data-name="price_total_try"] .text-truncate {
+    white-space: normal !important;
+    overflow: visible !important;
+    text-overflow: unset !important;
+    line-height: 1.2;
+}
+
+.o_purchase_order .o_list_renderer .o_list_table thead th[data-name="line_price_subtotal"] {
+    width: 7.2rem !important;
+    min-width: 7.2rem !important;
+    max-width: 7.2rem !important;
+}
+
+.o_purchase_order .o_list_renderer .o_list_table thead th[data-name="price_total_try"] {
+    width: 6.9rem !important;
+    min-width: 6.9rem !important;
+    max-width: 6.9rem !important;
+}

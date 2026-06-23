@@ -1,0 +1,113 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* coflow_crm_rfq_products_v19
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-03-04 00:00+0000\n"
+"PO-Revision-Date: 2026-03-04 00:00+0000\n"
+"Last-Translator: Coflow Teknoloji <info@coflow.com.tr>\n"
+"Language-Team: Turkish <tr@li.org>\n"
+"Language: tr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#. module: coflow_crm_rfq_products_v19
+msgid "View"
+msgstr "Görüntüle"
+
+#. module: coflow_crm_rfq_products_v19
+msgid "Send RFQ"
+msgstr "Teklif Talebi Gönder"
+
+#. module: coflow_crm_rfq_products_v19
+msgid "Description"
+msgstr "Açıklama"
+
+#. module: coflow_crm_rfq_products_v19
+msgid "Products"
+msgstr "Ürünler"
+
+#. module: coflow_crm_rfq_products_v19
+msgid "Product Count"
+msgstr "Ürün Sayısı"
+
+#. module: coflow_crm_rfq_products_v19
+msgid "CRM Lead"
+msgstr "CRM Fırsat"
+
+#. module: coflow_crm_rfq_products_v19
+msgid "Lead Products"
+msgstr "Fırsat Ürünleri"
+
+#. module: coflow_crm_rfq_products_v19
+msgid "Purchase Order Lines"
+msgstr "Satınalma Sipariş Satırları"
+
+#. module: coflow_crm_rfq_products_v19
+msgid "Vendor"
+msgstr "Tedarikçi"
+
+#. module: coflow_crm_rfq_products_v19
+msgid "Reference"
+msgstr "Referans"
+
+#. module: coflow_crm_rfq_products_v19
+msgid "Clear Selected"
+msgstr "Seçimi Temizle"
+
+#. module: coflow_crm_rfq_products_v19
+msgid "Choose"
+msgstr "Seç"
+
+#. module: coflow_crm_rfq_products_v19
+msgid "Clear"
+msgstr "Temizle"
+
+#. module: coflow_crm_rfq_products_v19
+msgid "UoM"
+msgstr "Birim"
+
+#. module: coflow_crm_rfq_products_v19
+msgid "Unit Price (TL)"
+msgstr "Birim Fiyat (TL)"
+
+#. module: coflow_crm_rfq_products_v19
+msgid "Total Untaxed (TL)"
+msgstr "Vergisiz Toplam (TL)"
+
+#. module: coflow_crm_rfq_products_v19
+msgid "Total (TL)"
+msgstr "Toplam (TL)"
+
+#. module: coflow_crm_rfq_products_v19
+msgid "Original Currency"
+msgstr "Orijinal Para Birimi"
+
+#. module: coflow_crm_rfq_products_v19
+msgid "Original Unit Price"
+msgstr "Orijinal Birim Fiyat"
+
+#. module: coflow_crm_rfq_products_v19
+msgid "Requires Manager Approval"
+msgstr "Yönetici Onayı Gerekli"
+
+#. module: coflow_crm_rfq_products_v19
+msgid "Manager Approved"
+msgstr "Yönetici Onayladı"
+
+#. module: coflow_crm_rfq_products_v19
+msgid "CRM Revision"
+msgstr "CRM Revizyonu"
+
+#. module: coflow_crm_rfq_products_v19
+msgid "Currency (Display)"
+msgstr "Para Birimi (Görüntüleme)"
+
+#. module: coflow_crm_rfq_products_v19
+msgid "Total (Display)"
+msgstr "Toplam (Görüntüleme)"

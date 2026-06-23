@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Müşteri Ekstresi / Customer Statement</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            margin: 0;
+            padding: 40px;
+            line-height: 1.7;
+            color: #333;
+            background: #fff;
+        }
+        .container { max-width: 900px; margin: 0 auto; }
+        h1 { color: #714B67; font-size: 2.5em; margin-bottom: 10px; }
+        h2 { color: #017E84; margin-top: 40px; border-bottom: 2px solid #017E84; padding-bottom: 10px; }
+        h3 { color: #714B67; margin-top: 25px; }
+
+        .badges { margin: 20px 0; }
+        .badge {
+            display: inline-block;
+            padding: 8px 16px;
+            background: linear-gradient(135deg, #017E84, #00a5ab);
+            color: white;
+            border-radius: 20px;
+            margin: 5px 5px 5px 0;
+            font-size: 0.9em;
+            font-weight: 500;
+        }
+        .badge-purple { background: linear-gradient(135deg, #714B67, #8e6085); }
+        .badge-price {
+            background: linear-gradient(135deg, #ff6b35, #ff8c42);
+            font-size: 1.1em;
+            padding: 10px 20px;
+        }
+
+        .intro {
+            font-size: 1.15em;
+            color: #555;
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            padding: 25px;
+            border-radius: 10px;
+            border-left: 4px solid #714B67;
+            margin: 30px 0;
+        }
+
+        .benefits {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+        .benefit-card {
+            background: #fff;
+            border: 1px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .benefit-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+        .benefit-icon {
+            font-size: 2em;
+            margin-bottom: 15px;
+        }
+        .benefit-title {
+            font-weight: bold;
+            color: #714B67;
+            font-size: 1.1em;
+            margin-bottom: 10px;
+        }
+
+        .feature-section {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 25px;
+            margin: 20px 0;
+        }
+        .feature-title {
+            font-weight: bold;
+            color: #017E84;
+            font-size: 1.2em;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        ul { margin: 10px 0; padding-left: 25px; }
+        li { margin: 8px 0; }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background: #fff;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        th {
+            background: linear-gradient(135deg, #714B67, #8e6085);
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: 500;
+        }
+        td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #eee;
+        }
+        tr:hover { background: #f8f9fa; }
+
+        .steps {
+            counter-reset: step;
+            list-style: none;
+            padding: 0;
+        }
+        .steps li {
+            counter-increment: step;
+            position: relative;
+            padding-left: 60px;
+            margin: 25px 0;
+            min-height: 50px;
+        }
+        .steps li::before {
+            content: counter(step);
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #017E84, #00a5ab);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+        .highlight-box {
+            background: linear-gradient(135deg, #e8f5e9, #c8e6c9);
+            border: 1px solid #4caf50;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        .highlight-box.warning {
+            background: linear-gradient(135deg, #fff3e0, #ffe0b2);
+            border-color: #ff9800;
+        }
+        .highlight-box.info {
+            background: linear-gradient(135deg, #e3f2fd, #bbdefb);
+            border-color: #2196f3;
+        }
+
+        .tech-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        .tech-item {
+            background: #f5f5f5;
+            padding: 15px;
+            border-radius: 8px;
+        }
+        .tech-item strong {
+            color: #714B67;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .footer {
+            margin-top: 50px;
+            padding-top: 30px;
+            border-top: 2px solid #eee;
+            text-align: center;
+            color: #666;
+        }
+        .footer a { color: #017E84; text-decoration: none; font-weight: 500; }
+        .footer a:hover { text-decoration: underline; }
+
+        .cover-image {
+            width: 100%;
+            max-width: 900px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+
+    <!-- Cover Image -->
+    <img src="cover.png" alt="Müşteri Ekstresi - Customer Statement" class="cover-image"/>
+
+    <h1>Müşteri Ekstresi (Customer Statement)</h1>
+
+    <div class="badges">
+        <span class="badge badge-price">💰 75 EUR</span>
+        <span class="badge badge-purple">Odoo 19</span>
+        <span class="badge">Multi-Company</span>
+        <span class="badge">Multi-Currency</span>
+        <span class="badge">Türkçe</span>
+        <span class="badge">PDF Export</span>
+        <span class="badge">Excel Export</span>
+        <span class="badge">E-mail</span>
+    </div>
+
+    <div class="intro">
+        <strong>Türkiye'de yaygın olarak kullanılan "Müşteri Ekstresi" raporunu Odoo 19 için sunan kapsamlı bir modül.</strong>
+        Partner bazında detaylı cari hesap hareketlerini listeler, fatura satır detaylarını gösterir ve çeşitli formatlarda çıktı almanızı sağlar.
+    </div>
+
+    <!-- BENEFITS SECTION -->
+    <h2>Neden Bu Modül?</h2>
+
+    <div class="benefits">
+        <div class="benefit-card">
+            <div class="benefit-icon">📊</div>
+            <div class="benefit-title">Detaylı Raporlama</div>
+            <p>Açılış bakiyesi, kümülatif bakiye ve vade analizi ile kapsamlı ekstre raporu</p>
+        </div>
+        <div class="benefit-card">
+            <div class="benefit-icon">📋</div>
+            <div class="benefit-title">Fatura Detayları</div>
+            <p>Her fatura için ürün, miktar, fiyat ve vergi bilgilerini görüntüleme</p>
+        </div>
+        <div class="benefit-card">
+            <div class="benefit-icon">🔧</div>
+            <div class="benefit-title">Esnek Filtreler</div>
+            <p>Taslak, onaylı veya tüm hareketleri filtreleme seçenekleri</p>
+        </div>
+        <div class="benefit-card">
+            <div class="benefit-icon">📤</div>
+            <div class="benefit-title">Çoklu Çıktı</div>
+            <p>PDF, Excel, CSV formatları ve direkt e-posta gönderimi</p>
+        </div>
+        <div class="benefit-card">
+            <div class="benefit-icon">🏢</div>
+            <div class="benefit-title">Kurumsal Hazır</div>
+            <p>Multi-company ve multi-currency tam destek</p>
+        </div>
+        <div class="benefit-card">
+            <div class="benefit-icon">🇹🇷</div>
+            <div class="benefit-title">Türkçe Arayüz</div>
+            <p>Tamamen Türkçe kolon isimleri ve arayüz</p>
+        </div>
+    </div>
+
+    <!-- FEATURES SECTION -->
+    <h2>Özellikler</h2>
+
+    <div class="feature-section">
+        <div class="feature-title">📊 Kapsamlı Raporlama</div>
+        <ul>
+            <li><strong>Partner bazında ekstre</strong> - Tek veya çoklu müşteri seçimi</li>
+            <li><strong>Tarih aralığı seçimi</strong> - İstediğiniz dönem için rapor</li>
+            <li><strong>Açılış bakiyesi</strong> - Dönem öncesi bakiye hesaplama</li>
+            <li><strong>Kümülatif bakiye</strong> - Her satırda güncel bakiye (Running Balance)</li>
+            <li><strong>Vade analizi</strong> - 0-30, 31-60, 61-90, 90+ gün kategorileri</li>
+        </ul>
+    </div>
+
+    <div class="feature-section">
+        <div class="feature-title">📋 Fatura Satır Detayları (YENİ!)</div>
+        <ul>
+            <li><strong>Ürün Kodu</strong> - Ürün referans kodu</li>
+            <li><strong>Ürün/Hizmet</strong> - Ürün veya hizmet adı</li>
+            <li><strong>Miktar ve Birim</strong> - Satır miktarı ve ölçü birimi</li>
+            <li><strong>Birim Fiyat</strong> - Satır birim fiyatı</li>
+            <li><strong>İskonto</strong> - Uygulanan iskonto yüzdesi</li>
+            <li><strong>KDV</strong> - Vergi bilgileri</li>
+            <li><strong>Toplam</strong> - Satır alt toplamı</li>
+        </ul>
+    </div>
+
+    <div class="feature-section">
+        <div class="feature-title">🔍 Filtreleme Seçenekleri</div>
+        <table>
+            <tr>
+                <th>Filtre</th>
+                <th>Seçenekler</th>
+                <th>Açıklama</th>
+            </tr>
+            <tr>
+                <td><strong>Hareket Durumu</strong></td>
+                <td>Sadece Onaylı / Taslak + Onaylı / Tümü</td>
+                <td>Hangi muhasebe fişlerinin gösterileceği</td>
+            </tr>
+            <tr>
+                <td><strong>Ödemeleri Dahil Et</strong></td>
+                <td>Evet / Hayır</td>
+                <td>Ödeme kayıtlarını dahil etme</td>
+            </tr>
+            <tr>
+                <td><strong>Ödeme Durumu</strong></td>
+                <td>Tümü / Onaylı / Eşleştirilmiş</td>
+                <td>Hangi ödemelerin gösterileceği</td>
+            </tr>
+            <tr>
+                <td><strong>Sadece Açık Kalemler</strong></td>
+                <td>Evet / Hayır</td>
+                <td>Kapanmamış işlemleri filtreleme</td>
+            </tr>
+            <tr>
+                <td><strong>Açılış Bakiyesi</strong></td>
+                <td>Dahil / Hariç</td>
+                <td>Dönem öncesi bakiye gösterimi</td>
+            </tr>
+            <tr>
+                <td><strong>Döviz Bilgisi</strong></td>
+                <td>Göster / Gizle</td>
+                <td>Yabancı para birimi detayları</td>
+            </tr>
+            <tr>
+                <td><strong>Fatura Satırları</strong></td>
+                <td>Göster / Gizle</td>
+                <td>Fatura ürün detayları</td>
+            </tr>
+        </table>
+    </div>
+
+    <div class="feature-section">
+        <div class="feature-title">📄 Çıktı Formatları</div>
+        <ul>
+            <li><strong>PDF Raporu</strong> - Şirket anteti ile profesyonel çıktı</li>
+            <li><strong>Excel (XLSX)</strong> - Detaylı analiz için Excel formatı</li>
+            <li><strong>CSV</strong> - xlsxwriter yoksa otomatik fallback</li>
+            <li><strong>E-posta</strong> - PDF ek olarak direkt müşteriye gönderim</li>
+        </ul>
+    </div>
+
+    <!-- HOW TO USE SECTION -->
+    <h2>Nasıl Kullanılır?</h2>
+
+    <h3>Yöntem 1: Menüden Erişim</h3>
+    <ol class="steps">
+        <li>
+            <strong>Muhasebe > Raporlar > Müşteri Ekstresi</strong> menüsüne gidin
+        </li>
+        <li>
+            <strong>Müşteri(ler)i seçin</strong> - Tek veya çoklu müşteri seçebilirsiniz
+        </li>
+        <li>
+            <strong>Tarih aralığını belirleyin</strong> - Başlangıç ve bitiş tarihlerini girin
+        </li>
+        <li>
+            <strong>Filtreleme seçeneklerini ayarlayın</strong> - İhtiyacınıza göre filtreleri düzenleyin
+        </li>
+        <li>
+            <strong>Çıktı alın</strong> - Önizle, PDF, Excel veya E-posta butonlarını kullanın
+        </li>
+    </ol>
+
+    <h3>Yöntem 2: Partner Formundan Erişim</h3>
+    <ol class="steps">
+        <li>
+            <strong>Satış > Müşteriler</strong> menüsünden bir müşteri açın
+        </li>
+        <li>
+            Üst menüdeki <strong>"Müşteri Ekstresi"</strong> butonuna tıklayın
+        </li>
+        <li>
+            Wizard otomatik olarak seçili müşteri ile açılacaktır
+        </li>
+    </ol>
+
+    <div class="highlight-box info">
+        <strong>💡 İpucu:</strong> "Önizle" butonu ile raporu ekranda görüntüleyebilir, doğru sonuçları aldığınızdan emin olduktan sonra PDF veya Excel çıktısı alabilirsiniz.
+    </div>
+
+    <!-- REPORT COLUMNS SECTION -->
+    <h2>Rapor Kolonları</h2>
+
+    <h3>Ana Tablo</h3>
+    <table>
+        <tr>
+            <th>Kolon</th>
+            <th>Açıklama</th>
+        </tr>
+        <tr><td>Tarih</td><td>İşlem tarihi</td></tr>
+        <tr><td>Belge No</td><td>Fatura/fiş numarası</td></tr>
+        <tr><td>Referans</td><td>İşlem referansı</td></tr>
+        <tr><td>Açıklama</td><td>İşlem açıklaması</td></tr>
+        <tr><td>Vade Tarihi</td><td>Ödeme vade tarihi</td></tr>
+        <tr><td>Borç</td><td>Borç tutarı (₺)</td></tr>
+        <tr><td>Alacak</td><td>Alacak tutarı (₺)</td></tr>
+        <tr><td>Bakiye</td><td>Kümülatif bakiye (₺)</td></tr>
+    </table>
+
+    <h3>Fatura Satır Detayları (Opsiyonel)</h3>
+    <table>
+        <tr>
+            <th>Kolon</th>
+            <th>Açıklama</th>
+        </tr>
+        <tr><td>Ürün Kodu</td><td>Ürün referans kodu</td></tr>
+        <tr><td>Ürün/Hizmet</td><td>Ürün veya hizmet adı</td></tr>
+        <tr><td>Miktar</td><td>Satır miktarı</td></tr>
+        <tr><td>Birim</td><td>Ölçü birimi</td></tr>
+        <tr><td>Birim Fiyat</td><td>Birim fiyatı</td></tr>
+        <tr><td>İsk.%</td><td>İskonto yüzdesi</td></tr>
+        <tr><td>KDV</td><td>Vergi bilgileri</td></tr>
+        <tr><td>Toplam</td><td>Satır alt toplamı</td></tr>
+    </table>
+
+    <!-- TECHNICAL INFO SECTION -->
+    <h2>Teknik Bilgiler</h2>
+
+    <div class="tech-info">
+        <div class="tech-item">
+            <strong>Versiyon</strong>
+            19.0.1.0.0
+        </div>
+        <div class="tech-item">
+            <strong>Lisans</strong>
+            LGPL-3
+        </div>
+        <div class="tech-item">
+            <strong>Bağımlılıklar</strong>
+            account, mail
+        </div>
+        <div class="tech-item">
+            <strong>Veri Kaynağı</strong>
+            account.move.line
+        </div>
+        <div class="tech-item">
+            <strong>Hesap Tipi</strong>
+            asset_receivable
+        </div>
+        <div class="tech-item">
+            <strong>Python</strong>
+            xlsxwriter (opsiyonel)
+        </div>
+    </div>
+
+    <h3>Güvenlik Grupları</h3>
+    <ul>
+        <li><strong>Müşteri Ekstresi Kullanıcısı</strong> - Rapor erişimi</li>
+        <li><strong>Muhasebe Yöneticisi</strong> - Otomatik erişim (implied)</li>
+    </ul>
+
+    <h3>Modeller</h3>
+    <ul>
+        <li><code>coflow.customer.statement.wizard</code> - Ana wizard modeli</li>
+        <li><code>coflow.customer.statement.line</code> - Önizleme satırları (TransientModel)</li>
+    </ul>
+
+    <!-- FAQ SECTION -->
+    <h2>Sık Sorulan Sorular</h2>
+
+    <div class="highlight-box warning">
+        <strong>❓ Neden bazı işlemler görünmüyor?</strong><br>
+        1. Hareket Durumu filtresini kontrol edin (Taslak hareketler varsayılan olarak gösterilmez)<br>
+        2. Tarih aralığını kontrol edin<br>
+        3. İşlemlerin seçilen müşteriye ait olduğundan emin olun
+    </div>
+
+    <div class="highlight-box warning">
+        <strong>❓ Excel yerine CSV indiriliyor?</strong><br>
+        <code>xlsxwriter</code> Python paketi yüklü değilse otomatik olarak CSV'ye geçer.<br>
+        Çözüm: <code>pip install xlsxwriter</code>
+    </div>
+
+    <div class="highlight-box warning">
+        <strong>❓ E-posta gönderilemiyor?</strong><br>
+        1. Odoo'da e-posta sunucusu (outgoing mail server) yapılandırılmış olmalı<br>
+        2. Müşterinin e-posta adresi tanımlı olmalı
+    </div>
+
+    <!-- FOOTER -->
+    <div class="footer">
+        <p>
+            <strong>Coflow Teknoloji</strong><br>
+            <a href="https://coflow.com.tr">https://coflow.com.tr</a><br>
+            <a href="https://wa.me/905438021183" style="color: #25D366;">📱 WhatsApp: +90 543 802 1183</a>
+        </p>
+        <p style="font-size: 0.9em; margin-top: 20px;">
+            Müşteri Ekstresi modülü LGPL-3 lisansı altında sunulmaktadır.
+        </p>
+    </div>
+
+</div>
+</body>
+</html>

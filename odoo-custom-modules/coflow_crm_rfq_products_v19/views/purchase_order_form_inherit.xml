@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="purchase_order_form_ttf_inherit" model="ir.ui.view">
+        <field name="name">purchase.order.form.ttf.inherit</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="purchase.purchase_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_open_currency_rates_popup"
+                        type="object"
+                        class="oe_stat_button"
+                        icon="fa-line-chart">
+                    <div class="o_stat_info">
+                        <span class="o_stat_text">Canlı Kurlar</span>
+                    </div>
+                </button>
+            </xpath>
+            <xpath expr="//button[@name='action_purchase_comparison']//span[hasclass('o_stat_text')]" position="replace">
+                <span class="o_stat_text">Geçmiş Fiyatlar</span>
+            </xpath>
+            <xpath expr="//button[@name='action_purchase_comparison']" position="attributes">
+                <attribute name="invisible">0</attribute>
+            </xpath>
+            <xpath expr="//header" position="inside">
+                <button name="action_print_ttf_v3"
+                        type="object"
+                        string="TTF Yazdır"
+                        class="btn-primary"/>
+            </xpath>
+            <xpath expr="//header/button[@name='%(purchase.action_report_purchase_order)d']" position="attributes">
+                <attribute name="string">TSF Yazdır</attribute>
+                <attribute name="class">btn btn-primary</attribute>
+            </xpath>
+            <xpath expr="//header/button[@name='action_rfq_send' and @invisible=&quot;state != 'purchase'&quot;]" position="attributes">
+                <attribute name="string">Sipariş Gönder</attribute>
+                <attribute name="class">btn btn-primary</attribute>
+            </xpath>
+            <xpath expr="//header/button[@name='print_quotation']" position="replace"/>
+        </field>
+    </record>
+
+    <!-- Tedarikçi Kontak alanı: partner_id'nin hemen altında -->
+    <record id="purchase_order_form_vendor_contact" model="ir.ui.view">
+        <field name="name">purchase.order.form.vendor.contact</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="purchase.purchase_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='partner_id'][@widget='res_partner_many2one']" position="after">
+                <field name="vendor_contact_id"
+                    string="Tedarikçi Kontak"
+                    options="{'no_create': True, 'no_quick_create': True}"
+                    domain="[('parent_id', '=', partner_id), ('type', '=', 'contact')]"
+                    context="{'default_parent_id': partner_id, 'default_type': 'contact'}"
+                    invisible="not partner_id"
+                    readonly="state in ['cancel', 'purchase']"
+                    placeholder="Kontak seçin (isteğe bağlı)"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="purchase_order_form_remove_forecast_btn" model="ir.ui.view">
+        <field name="name">purchase.order.form.remove.forecast.btn</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="purchase.purchase_order_form"/>
+        <field name="priority">100</field>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='order_line']//button[@name='action_product_forecast_report']" position="replace"/>
+        </field>
+    </record>
+</odoo>

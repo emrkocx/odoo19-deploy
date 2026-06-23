@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="paperformat_purchase_order_mkf" model="report.paperformat">
+        <field name="name">A4</field>
+        <field name="default" eval="False"/>
+        <field name="format">A4</field>
+        <field name="orientation">Landscape</field>
+        <field name="margin_top">6</field>
+        <field name="margin_bottom">24</field>
+        <field name="margin_left">6</field>
+        <field name="margin_right">6</field>
+        <field name="header_line" eval="False"/>
+        <field name="header_spacing">0</field>
+        <field name="dpi">90</field>
+    </record>
+
+    <record id="action_report_purchase_order_mkf" model="ir.actions.report">
+        <field name="name">MKF Yazdir</field>
+        <field name="model">purchase.order</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">coflow_crm_rfq_products_v19.mkf_template</field>
+        <field name="report_file">coflow_crm_rfq_products_v19.mkf_template</field>
+        <field name="binding_model_id" ref="purchase.model_purchase_order"/>
+        <field name="binding_type">report</field>
+        <field name="paperformat_id" ref="coflow_crm_rfq_products_v19.paperformat_purchase_order_mkf"/>
+        <field name="print_report_name">'%s' % (object._get_mkf_reference_name() or '')</field>
+        <field name="attachment">'%s.pdf' % (object._get_mkf_reference_name() or ('MKF-%s' % object.id))</field>
+    </record>
+</odoo>

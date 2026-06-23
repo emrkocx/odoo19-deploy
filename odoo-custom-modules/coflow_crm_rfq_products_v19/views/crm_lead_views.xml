@@ -1,0 +1,1151 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- CRM Lead Product List View -->
+    <record id="crm_lead_product_view_list" model="ir.ui.view">
+        <field name="name">crm.lead.product.list</field>
+        <field name="model">crm.lead.product</field>
+        <field name="arch" type="xml">
+            <list string="Ürünler" editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="product_id"
+                       widget="crm_lead_product_configurator"
+                       context="{'default_purchase_ok': True}"
+                       options="{'no_create': False, 'no_open': False}"/>
+                <field name="name"/>
+                <field name="product_qty"/>
+                <field name="product_uom_id" string="Birim"/>
+                <field name="notes" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="crm_lead_alternative_product_view_list" model="ir.ui.view">
+        <field name="name">crm.lead.alternative.product.list</field>
+        <field name="model">crm.lead.alternative.product</field>
+        <field name="arch" type="xml">
+            <list string="Mukayese (Alternatif) Ürünleri" editable="bottom" create="0"
+                  decoration-info="is_from_sales_transfer">
+                <field name="sequence" widget="handle"/>
+                <field name="transfer_badge" string="Gönderildi"
+                       widget="badge" optional="hide"/>
+                <field name="product_id"
+                       widget="many2one_code_name"
+                       context="{'default_purchase_ok': True}"
+                       options="{'no_create': False, 'no_open': False}"/>
+                <field name="name" class="coflow-alt-description-field"/>
+                <field name="product_qty"
+                       groups="!coflow_crm_rfq_products_v19.group_purchase_rfq,!purchase.group_purchase_user"/>
+                <field name="purchase_qty_display"
+                       groups="coflow_crm_rfq_products_v19.group_purchase_rfq,purchase.group_purchase_user"/>
+                <field name="product_uom_id" string="Birim"/>
+                <field name="currency_id"/>
+                <field name="price_unit" widget="monetary_after" string="Birim Maliyet" readonly="1"
+                       class="text-muted o_monetary_after_fix"
+                       options="{'currency_field': 'currency_id'}"
+                       groups="!coflow_crm_rfq_products_v19.group_purchase_rfq,!purchase.group_purchase_user"/>
+                <field name="sale_price_unit" widget="monetary_after" string="Birim Satış"
+                       class="o_monetary_after_fix"
+                       options="{'currency_field': 'currency_id', 'digits': [16, 3]}"
+                       groups="!coflow_crm_rfq_products_v19.group_purchase_rfq,!purchase.group_purchase_user"/>
+                <field name="purchase_price_unit_display" widget="monetary_after"
+                       class="o_monetary_after_fix"
+                       options="{'currency_field': 'currency_id'}"
+                       groups="coflow_crm_rfq_products_v19.group_purchase_rfq,purchase.group_purchase_user"/>
+                <field name="margin_rate" string="Kar %" widget="percentage" options="{'digits': [16, 2]}"
+                       groups="!coflow_crm_rfq_products_v19.group_purchase_rfq,!purchase.group_purchase_user"/>
+                <field name="price_subtotal" widget="monetary_after" sum="Toplam"
+                       class="o_monetary_after_fix"
+                       options="{'currency_field': 'currency_id'}"
+                       groups="!coflow_crm_rfq_products_v19.group_purchase_rfq,!purchase.group_purchase_user"/>
+                <field name="purchase_price_subtotal_display" string="KDV Hariç Toplam (TL)" widget="monetary_after" sum="KDV Hariç:"
+                       class="o_monetary_after_fix"
+                       options="{'currency_field': 'currency_id'}"
+                       groups="coflow_crm_rfq_products_v19.group_purchase_rfq,purchase.group_purchase_user"/>
+                <field name="purchase_price_total_display" string="KDV Dahil Toplam (TL)" widget="monetary_after" sum="KDV Dahil:"
+                       class="o_monetary_after_fix"
+                       options="{'currency_field': 'currency_id'}"
+                       groups="coflow_crm_rfq_products_v19.group_purchase_rfq,purchase.group_purchase_user"/>
+                <field name="partner_id"/>
+                <field name="rfq_display_name" string="RFQ" readonly="1"/>
+                <field name="rfq_action_user_id" readonly="1"/>
+                <field name="sale_action_user_id" readonly="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="crm_lead_alternative_product_view_form" model="ir.ui.view">
+        <field name="name">crm.lead.alternative.product.form</field>
+        <field name="model">crm.lead.alternative.product</field>
+        <field name="arch" type="xml">
+            <form string="Mukayese (Alternatif) Ürünü">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="product_id"/>
+                            <field name="product_qty"
+                                   groups="!coflow_crm_rfq_products_v19.group_purchase_rfq,!purchase.group_purchase_user"/>
+                            <field name="purchase_qty_display"
+                                   groups="coflow_crm_rfq_products_v19.group_purchase_rfq,purchase.group_purchase_user"/>
+                            <field name="product_uom_id" string="Birim"/>
+                            <field name="currency_id"
+                                   groups="purchase.group_purchase_user,coflow_crm_rfq_products_v19.group_purchase_rfq"/>
+                            <field name="currency_id"
+                                   readonly="1"
+                                   groups="sales_team.group_sale_salesman,sales_team.group_sale_salesman_all_leads,sales_team.group_sale_manager,!purchase.group_purchase_user,!coflow_crm_rfq_products_v19.group_purchase_rfq"/>
+                            <field name="currency_id"
+                                   groups="!sales_team.group_sale_salesman,!sales_team.group_sale_salesman_all_leads,!sales_team.group_sale_manager,!purchase.group_purchase_user,!coflow_crm_rfq_products_v19.group_purchase_rfq"/>
+                            <field name="price_unit" widget="monetary_after" string="Birim Maliyet" readonly="1"
+                                   class="text-muted o_monetary_after_fix"
+                                   options="{'currency_field': 'currency_id'}"
+                                   groups="!coflow_crm_rfq_products_v19.group_purchase_rfq,!purchase.group_purchase_user"/>
+                            <field name="sale_price_unit" widget="monetary_after" string="Birim Satış"
+                                   class="o_monetary_after_fix"
+                                   options="{'currency_field': 'currency_id', 'digits': [16, 3]}"
+                                   groups="!coflow_crm_rfq_products_v19.group_purchase_rfq,!purchase.group_purchase_user"/>
+                            <field name="purchase_price_unit_display" widget="monetary_after"
+                                   class="o_monetary_after_fix"
+                                   options="{'currency_field': 'currency_id'}"
+                                   groups="coflow_crm_rfq_products_v19.group_purchase_rfq,purchase.group_purchase_user"/>
+                            <field name="margin_rate" string="Kar %" widget="percentage" options="{'digits': [16, 2]}"
+                                   groups="!coflow_crm_rfq_products_v19.group_purchase_rfq,!purchase.group_purchase_user"/>
+                            <field name="price_subtotal" widget="monetary_after"
+                                   class="o_monetary_after_fix"
+                                   options="{'currency_field': 'currency_id'}"
+                                   groups="!coflow_crm_rfq_products_v19.group_purchase_rfq,!purchase.group_purchase_user"/>
+                            <field name="purchase_price_subtotal_display" widget="monetary_after"
+                                   class="o_monetary_after_fix"
+                                   options="{'currency_field': 'currency_id'}"
+                                   groups="coflow_crm_rfq_products_v19.group_purchase_rfq,purchase.group_purchase_user"/>
+                            <field name="purchase_price_total_display" string="KDV Dahil" widget="monetary_after"
+                                   class="o_monetary_after_fix"
+                                   options="{'currency_field': 'currency_id'}"
+                                   groups="coflow_crm_rfq_products_v19.group_purchase_rfq,purchase.group_purchase_user"/>
+                        </group>
+                        <group>
+                            <field name="partner_id"/>
+                            <field name="rfq_display_name" string="RFQ" readonly="1"/>
+                            <field name="rfq_id" readonly="1" optional="hide"/>
+                            <field name="rfq_action_user_id" readonly="1"/>
+                            <field name="sale_action_user_id" readonly="1"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="name"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="crm_lead_alternative_product_view_search" model="ir.ui.view">
+        <field name="name">crm.lead.alternative.product.search</field>
+        <field name="model">crm.lead.alternative.product</field>
+        <field name="arch" type="xml">
+            <search string="Mukayese Ara">
+                <field name="product_id" string="Ürün"/>
+                <field name="partner_id" string="Tedarikçi"/>
+                <field name="rfq_id" string="RFQ"/>
+                <field name="rfq_action_user_id" string="Satınalmacı"/>
+                <field name="sale_action_user_id" string="Satışçı"/>
+                <field name="product_uom_id" string="Birim"/>
+                <filter name="selected_lines"
+                        string="Seçili"
+                        domain="[('is_selected', '=', True)]"/>
+                <filter name="transferred_lines"
+                        string="Gönderildi"
+                        domain="[('is_from_sales_transfer', '=', True)]"/>
+                <filter name="with_rfq"
+                        string="RFQ'lu"
+                        domain="[('rfq_id', '!=', False)]"/>
+                <group>
+                    <filter name="groupby_product"
+                            string="Ürün"
+                            domain="[]"
+                            context="{'group_by': 'product_id'}"/>
+                    <filter name="groupby_partner"
+                            string="Tedarikçi"
+                            domain="[]"
+                            context="{'group_by': 'partner_id'}"/>
+                    <filter name="groupby_rfq"
+                            string="RFQ"
+                            domain="[]"
+                            context="{'group_by': 'rfq_id'}"/>
+                    <filter name="groupby_purchase_user"
+                            string="Satınalmacı"
+                            domain="[]"
+                            context="{'group_by': 'rfq_action_user_id'}"/>
+                    <filter name="groupby_sales_user"
+                            string="Satışçı"
+                            domain="[]"
+                            context="{'group_by': 'sale_action_user_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- CRM Lead Form View Inherit - RFQ Tab -->
+    <record id="crm_lead_view_form_rfq" model="ir.ui.view">
+        <field name="name">crm.lead.form.rfq</field>
+        <field name="model">crm.lead</field>
+        <field name="inherit_id" ref="crm.crm_lead_view_form"/>
+        <field name="priority">20</field>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="action_open_rfq_comparison"
+                        type="object"
+                        string="CRM Mukayese"
+                        class="btn-secondary"
+                        icon="fa-exchange"
+                        invisible="rfq_count == 0"
+                        groups="purchase.group_purchase_user,coflow_crm_rfq_products_v19.group_crm_full_access"/>
+                <button name="action_print_general_pdf"
+                        type="object"
+                        string="CRM Yazdır"
+                        class="btn-secondary"
+                        icon="fa-print"/>
+            </xpath>
+            <xpath expr="//header/field[@name='stage_id']" position="attributes">
+                <attribute name="widget">many2one</attribute>
+                <attribute name="domain">[]</attribute>
+            </xpath>
+            <!-- CRM Order Sequence Field -->
+            <xpath expr="//field[@name='name']" position="after">
+                <field name="crm_order_sequence"/>
+            </xpath>
+            <xpath expr="//field[@name='user_id']" position="after">
+                <field name="purchase_user_ids"
+                       widget="many2many_tags"
+                       domain="[('share', '=', False)]"
+                       groups="base.group_user"/>
+            </xpath>
+
+            <!-- RFQ Smart Button -->
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_open_currency_rates_popup"
+                        type="object"
+                        class="oe_stat_button"
+                        icon="fa-line-chart">
+                    <div class="o_stat_info">
+                        <span class="o_stat_text">Canlı Kurlar</span>
+                    </div>
+                </button>
+                <button name="action_view_rfqs"
+                        type="object"
+                        class="oe_stat_button"
+                        icon="fa-shopping-cart"
+                        invisible="rfq_count == 0"
+                        groups="purchase.group_purchase_user,coflow_crm_rfq_products_v19.group_purchase_rfq,!coflow_crm_rfq_products_v19.group_crm_full_access,!coflow_crm_rfq_products_v19.group_crm_extended_user">
+                    <field name="rfq_count" widget="statinfo" string="RFQ"/>
+                </button>
+                <button name="action_view_purchase_pickings"
+                        type="object"
+                        class="oe_stat_button"
+                        icon="fa-truck"
+                        invisible="purchase_picking_count == 0"
+                        groups="purchase.group_purchase_user,coflow_crm_rfq_products_v19.group_purchase_rfq,!coflow_crm_rfq_products_v19.group_crm_full_access,!coflow_crm_rfq_products_v19.group_crm_extended_user">
+                    <field name="purchase_picking_count" widget="statinfo" string="Tüm Hareketler"/>
+                </button>
+                <button name="action_view_rfqs"
+                        type="object"
+                        class="oe_stat_button"
+                        icon="fa-shopping-cart"
+                        invisible="rfq_count == 0"
+                        groups="coflow_crm_rfq_products_v19.group_crm_full_access,coflow_crm_rfq_products_v19.group_crm_extended_user">
+                    <field name="rfq_count" widget="statinfo" string="RFQ"/>
+                </button>
+                <button name="action_view_purchase_pickings"
+                        type="object"
+                        class="oe_stat_button"
+                        icon="fa-truck"
+                        invisible="purchase_picking_count == 0"
+                        groups="coflow_crm_rfq_products_v19.group_crm_full_access,coflow_crm_rfq_products_v19.group_crm_extended_user">
+                    <field name="purchase_picking_count" widget="statinfo" string="Tüm Hareketler"/>
+                </button>
+            </xpath>
+
+            <!-- Products Tab -->
+            <xpath expr="//page[@name='lead']" position="after">
+                <page string="Talep Listesi" name="lead_products_rfq"
+                      groups="sales_team.group_sale_salesman,sales_team.group_sale_manager,purchase.group_purchase_user,coflow_crm_rfq_products_v19.group_purchase_rfq,!coflow_crm_rfq_products_v19.group_crm_full_access,!coflow_crm_rfq_products_v19.group_crm_extended_user">
+                    <field name="product_ids" nolabel="1" readonly="1"
+                           groups="purchase.group_purchase_user,coflow_crm_rfq_products_v19.group_purchase_rfq,!coflow_crm_rfq_products_v19.group_purchase_request_editor"/>
+                    <field name="product_ids" nolabel="1"
+                           groups="coflow_crm_rfq_products_v19.group_purchase_request_editor"/>
+                    <field name="product_ids" nolabel="1"
+                           groups="sales_team.group_sale_salesman,sales_team.group_sale_manager,!purchase.group_purchase_user,!coflow_crm_rfq_products_v19.group_purchase_rfq"/>
+                    <group>
+                        <div class="alert alert-info" role="alert">
+                            <strong><i class="fa fa-info-circle"/> Bilgi:</strong>
+                            <ul>
+                                <li>Yeni RFQ oluştururken bu ürünleri otomatik dahil etmek için buraya ekleyin</li>
+                                <li>Ürünler, belirtilen miktarlarla yeni RFQ kayıtlarına kopyalanacaktır</li>
+                                <li>Oluşturma sonrası RFQ içindeki ürünleri yine değiştirebilirsiniz</li>
+                            </ul>
+                        </div>
+                    </group>
+                </page>
+                <page string="Talep Listesi" name="lead_products_rfq_full_access"
+                      groups="coflow_crm_rfq_products_v19.group_crm_full_access,coflow_crm_rfq_products_v19.group_crm_extended_user">
+                    <field name="product_ids" nolabel="1" readonly="1"
+                           groups="purchase.group_purchase_user,coflow_crm_rfq_products_v19.group_purchase_rfq,!coflow_crm_rfq_products_v19.group_crm_full_access,!coflow_crm_rfq_products_v19.group_crm_extended_user"/>
+                    <field name="product_ids" nolabel="1"
+                           groups="coflow_crm_rfq_products_v19.group_crm_full_access,coflow_crm_rfq_products_v19.group_crm_extended_user"/>
+                    <group>
+                        <div class="alert alert-info" role="alert">
+                            <strong><i class="fa fa-info-circle"/> Bilgi:</strong>
+                            <ul>
+                                <li>Yeni RFQ oluştururken bu ürünleri otomatik dahil etmek için buraya ekleyin</li>
+                                <li>Ürünler, belirtilen miktarlarla yeni RFQ kayıtlarına kopyalanacaktır</li>
+                                <li>Oluşturma sonrası RFQ içindeki ürünleri yine değiştirebilirsiniz</li>
+                            </ul>
+                        </div>
+                    </group>
+                </page>
+            </xpath>
+
+            <!-- RFQ'lar Tab -->
+            <xpath expr="//page[@name='lead_products_rfq_full_access']" position="after">
+                <page string="RFQ'lar" name="rfqs"
+                      groups="purchase.group_purchase_user,coflow_crm_rfq_products_v19.group_purchase_rfq,!coflow_crm_rfq_products_v19.group_crm_full_access,!coflow_crm_rfq_products_v19.group_crm_extended_user">
+                    <group>
+                        <group>
+                            <button name="action_create_rfq"
+                                    type="object"
+                                    string="Yeni RFQ Oluştur"
+                                    class="btn-primary"
+                                    icon="fa-plus"
+                                    groups="sales_team.group_sale_salesman,sales_team.group_sale_manager,crm.group_crm_user,crm.group_crm_manager,purchase.group_purchase_user,coflow_crm_rfq_products_v19.group_purchase_rfq,coflow_crm_rfq_products_v19.group_crm_full_access,coflow_crm_rfq_products_v19.group_crm_extended_user"/>
+                        </group>
+                    </group>
+
+                    <field name="rfq_ids" readonly="1" nolabel="1">
+                        <list string="RFQ'lar" create="0" delete="0">
+                            <field name="name" string="RFQ No"/>
+                            <field name="partner_id" string="Tedarikçi"/>
+                            <field name="action_user_id" string="Satınalmacı"/>
+                            <field name="date_order" string="Teklif Talep Tarihi"/>
+                            <field name="currency_id_display" column_invisible="1"/>
+                            <field name="amount_untaxed_display" string="KDV Hariç Toplam" widget="monetary_after"/>
+                            <field name="amount_total_display" string="KDV Dahil Toplam" widget="monetary_after"/>
+                            <field name="state" string="Durum"
+                                   decoration-info="state == 'draft'"
+                                   decoration-primary="state == 'sent'"
+                                   decoration-success="state == 'purchase'"
+                                   decoration-muted="state == 'cancel'"
+                                   widget="badge"/>
+                        </list>
+                    </field>
+                </page>
+                <page string="RFQ'lar" name="rfqs_full_access"
+                      groups="coflow_crm_rfq_products_v19.group_crm_full_access,coflow_crm_rfq_products_v19.group_crm_extended_user">
+                    <group>
+                        <group>
+                            <button name="action_create_rfq"
+                                    type="object"
+                                    string="Yeni RFQ Oluştur"
+                                    class="btn-primary"
+                                    icon="fa-plus"/>
+                        </group>
+                    </group>
+
+                    <field name="rfq_ids" readonly="1" nolabel="1">
+                        <list string="RFQ'lar" create="0" delete="0">
+                            <field name="name" string="RFQ No"/>
+                            <field name="partner_id" string="Tedarikçi"/>
+                            <field name="action_user_id" string="Satınalmacı"/>
+                            <field name="date_order" string="Teklif Talep Tarihi"/>
+                            <field name="currency_id_display" column_invisible="1"/>
+                            <field name="amount_untaxed_display" string="KDV Hariç Toplam" widget="monetary_after"/>
+                            <field name="amount_total_display" string="KDV Dahil Toplam" widget="monetary_after"/>
+                            <field name="state" string="Durum"
+                                   decoration-info="state == 'draft'"
+                                   decoration-primary="state == 'sent'"
+                                   decoration-success="state == 'purchase'"
+                                   decoration-muted="state == 'cancel'"
+                                   widget="badge"/>
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+
+            <xpath expr="//page[@name='rfqs_full_access']" position="after">
+                <page string="Tüm Hareketler" name="all_purchases"
+                      groups="purchase.group_purchase_user,coflow_crm_rfq_products_v19.group_purchase_rfq,!coflow_crm_rfq_products_v19.group_crm_full_access,!coflow_crm_rfq_products_v19.group_crm_extended_user">
+                    <field name="purchase_picking_ids" nolabel="1" readonly="1">
+                        <list string="Tüm Hareketler" create="0" delete="0">
+                            <field name="name" string="Hareket No"/>
+                            <field name="picking_type_id" string="Hareket Tipi"/>
+                            <field name="partner_id" string="Tedarikçi/Müşteri"/>
+                            <field name="scheduled_date" string="Planlı Tarih"/>
+                            <field name="date_done" string="Gerçekleşen Tarih"/>
+                            <field name="state" string="Durum" widget="badge"/>
+                        </list>
+                    </field>
+                </page>
+                <page string="Tüm Hareketler" name="all_purchases_full_access"
+                      groups="coflow_crm_rfq_products_v19.group_crm_full_access,coflow_crm_rfq_products_v19.group_crm_extended_user">
+                    <field name="purchase_picking_ids" nolabel="1" readonly="1">
+                        <list string="Tüm Hareketler" create="0" delete="0">
+                            <field name="name" string="Hareket No"/>
+                            <field name="picking_type_id" string="Hareket Tipi"/>
+                            <field name="partner_id" string="Tedarikçi/Müşteri"/>
+                            <field name="scheduled_date" string="Planlı Tarih"/>
+                            <field name="date_done" string="Gerçekleşen Tarih"/>
+                            <field name="state" string="Durum" widget="badge"/>
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+
+            <!-- Mukayese (Alternatif) Tab -->
+            <xpath expr="//page[@name='rfqs_full_access']" position="after">
+                <page string="Mukayese (Alternatif)" name="alternative_products">
+                    <group>
+                        <group>
+                            <button name="action_create_rfq_from_alternatives"
+                                    type="object"
+                                    string="Yeni Satış Teklifi Oluştur"
+                                    class="btn-primary"
+                                    icon="fa-plus"
+                                    groups="sales_team.group_sale_salesman,sales_team.group_sale_manager,!purchase.group_purchase_user,!coflow_crm_rfq_products_v19.group_purchase_rfq"/>
+                            <button name="action_create_rfq_from_alternatives"
+                                    type="object"
+                                    string="Yeni Satış Teklifi Oluştur"
+                                    class="btn-primary"
+                                    icon="fa-plus"
+                                    groups="coflow_crm_rfq_products_v19.group_crm_full_access,coflow_crm_rfq_products_v19.group_crm_extended_user"/>
+                        </group>
+                    </group>
+                    <field name="alternative_product_ids"
+                           nolabel="1"
+                           context="{'search_view_ref': 'coflow_crm_rfq_products_v19.crm_lead_alternative_product_view_search'}">
+                        <list string="Mukayese (Alternatif) Ürünleri" editable="bottom" create="0"
+                              js_class="crm_alternative_products_list"
+                              decoration-info="is_from_sales_transfer">
+                            <field name="sequence" widget="handle"/>
+                            <field name="transfer_badge" string="Gönderildi"
+                                   widget="badge" optional="hide"/>
+                            <field name="is_selected"/>
+                            <field name="product_id"
+                                   optional="show"
+                                   widget="many2one_code_name"
+                                   context="{'default_purchase_ok': True}"
+                                   options="{'no_create': False, 'no_open': False}"/>
+                            <field name="name" string="Açıklama" class="coflow-alt-description-field" optional="show"/>
+                            <field name="product_qty"
+                                   optional="show"
+                                   groups="coflow_crm_rfq_products_v19.group_crm_extended_user,!coflow_crm_rfq_products_v19.group_crm_full_access"/>
+                            <field name="product_qty"
+                                   optional="show"
+                                   groups="sales_team.group_sale_salesman,sales_team.group_sale_salesman_all_leads,sales_team.group_sale_manager,coflow_crm_rfq_products_v19.group_crm_full_access,!coflow_crm_rfq_products_v19.group_crm_extended_user"/>
+                            <field name="purchase_qty_display"
+                                   optional="show"
+                                   groups="coflow_crm_rfq_products_v19.group_purchase_rfq,purchase.group_purchase_user,!coflow_crm_rfq_products_v19.group_crm_full_access,!coflow_crm_rfq_products_v19.group_crm_extended_user"/>
+                            <field name="product_uom_id" string="Birim" optional="show"/>
+                            <field name="currency_id"
+                                   optional="show"
+                                   readonly="1"
+                                   groups="coflow_crm_rfq_products_v19.group_crm_extended_user,!coflow_crm_rfq_products_v19.group_crm_full_access"/>
+                            <field name="currency_id"
+                                   optional="show"
+                                   groups="purchase.group_purchase_user,coflow_crm_rfq_products_v19.group_purchase_rfq,!coflow_crm_rfq_products_v19.group_crm_full_access,!coflow_crm_rfq_products_v19.group_crm_extended_user"/>
+                            <field name="currency_id"
+                                   optional="show"
+                                   readonly="1"
+                                   groups="sales_team.group_sale_salesman,sales_team.group_sale_salesman_all_leads,sales_team.group_sale_manager,coflow_crm_rfq_products_v19.group_crm_full_access,!coflow_crm_rfq_products_v19.group_crm_extended_user"/>
+                            <field name="currency_id"
+                                   optional="show"
+                                   groups="!sales_team.group_sale_salesman,!sales_team.group_sale_salesman_all_leads,!sales_team.group_sale_manager,!purchase.group_purchase_user,!coflow_crm_rfq_products_v19.group_purchase_rfq,!coflow_crm_rfq_products_v19.group_crm_extended_user"/>
+                            <field name="price_unit" widget="monetary_after" string="Birim Maliyet" readonly="1"
+                                   optional="show"
+                                   class="text-muted o_monetary_after_fix"
+                                   options="{'currency_field': 'currency_id'}"
+                                   groups="coflow_crm_rfq_products_v19.group_crm_extended_user,!coflow_crm_rfq_products_v19.group_crm_full_access"/>
+                            <field name="price_unit" widget="monetary_after" string="Birim Maliyet" readonly="1"
+                                   optional="show"
+                                   class="text-muted o_monetary_after_fix"
+                                   options="{'currency_field': 'currency_id'}"
+                                   groups="sales_team.group_sale_salesman,sales_team.group_sale_salesman_all_leads,sales_team.group_sale_manager,coflow_crm_rfq_products_v19.group_crm_full_access,!coflow_crm_rfq_products_v19.group_crm_extended_user"/>
+                            <field name="sale_price_unit" widget="monetary_after" string="Birim Satış"
+                                   optional="show"
+                                   class="o_monetary_after_fix"
+                                   options="{'currency_field': 'currency_id'}"
+                                   groups="coflow_crm_rfq_products_v19.group_crm_extended_user,!coflow_crm_rfq_products_v19.group_crm_full_access"/>
+                            <field name="sale_price_unit" widget="monetary_after" string="Birim Satış"
+                                   optional="show"
+                                   class="o_monetary_after_fix"
+                                   options="{'currency_field': 'currency_id'}"
+                                   groups="sales_team.group_sale_salesman,sales_team.group_sale_salesman_all_leads,sales_team.group_sale_manager,coflow_crm_rfq_products_v19.group_crm_full_access,!coflow_crm_rfq_products_v19.group_crm_extended_user"/>
+                            <field name="purchase_price_unit_display" widget="monetary_after"
+                                   optional="show"
+                                   class="o_monetary_after_fix"
+                                   options="{'currency_field': 'currency_id'}"
+                                   groups="coflow_crm_rfq_products_v19.group_purchase_rfq,purchase.group_purchase_user,!coflow_crm_rfq_products_v19.group_crm_full_access,!coflow_crm_rfq_products_v19.group_crm_extended_user"/>
+                            <field name="margin_rate" string="Kar %" widget="percentage" options="{'digits': [16, 2]}"
+                                   optional="show"
+                                   groups="coflow_crm_rfq_products_v19.group_crm_extended_user,!coflow_crm_rfq_products_v19.group_crm_full_access"/>
+                            <field name="margin_rate" string="Kar %" widget="percentage" options="{'digits': [16, 2]}"
+                                   optional="show"
+                                   groups="sales_team.group_sale_salesman,sales_team.group_sale_salesman_all_leads,sales_team.group_sale_manager,coflow_crm_rfq_products_v19.group_crm_full_access,!coflow_crm_rfq_products_v19.group_crm_extended_user"/>
+                            <field name="price_subtotal" widget="monetary_after" sum="Toplam"
+                                   optional="show"
+                                   class="o_monetary_after_fix"
+                                   options="{'currency_field': 'currency_id'}"
+                                   groups="coflow_crm_rfq_products_v19.group_crm_extended_user,!coflow_crm_rfq_products_v19.group_crm_full_access"/>
+                            <field name="price_subtotal" widget="monetary_after" sum="Toplam"
+                                   optional="show"
+                                   class="o_monetary_after_fix"
+                                   options="{'currency_field': 'currency_id'}"
+                                   groups="sales_team.group_sale_salesman,sales_team.group_sale_salesman_all_leads,sales_team.group_sale_manager,coflow_crm_rfq_products_v19.group_crm_full_access,!coflow_crm_rfq_products_v19.group_crm_extended_user"/>
+                            <field name="purchase_price_subtotal_display" string="KDV Hariç Toplam (TL)" widget="monetary_after" sum="KDV Hariç:"
+                                   optional="show"
+                                   class="o_monetary_after_fix"
+                                   options="{'currency_field': 'currency_id'}"
+                                   groups="coflow_crm_rfq_products_v19.group_purchase_rfq,purchase.group_purchase_user,!coflow_crm_rfq_products_v19.group_crm_full_access,!coflow_crm_rfq_products_v19.group_crm_extended_user"/>
+                            <field name="purchase_price_total_display" string="KDV Dahil Toplam (TL)" widget="monetary_after" sum="KDV Dahil:"
+                                   optional="show"
+                                   class="o_monetary_after_fix"
+                                   options="{'currency_field': 'currency_id'}"
+                                   groups="coflow_crm_rfq_products_v19.group_purchase_rfq,purchase.group_purchase_user,!coflow_crm_rfq_products_v19.group_crm_full_access,!coflow_crm_rfq_products_v19.group_crm_extended_user"/>
+                            <field name="partner_id" optional="show"/>
+                            <field name="rfq_display_name" string="RFQ" readonly="1" optional="show"/>
+                            <field name="delivery_time_days" string="Teslim Süresi&#10;(Gün)" readonly="1" optional="show"/>
+                            <field name="expected_delivery_date" string="Beklenen Geliş Tarihi" readonly="1" optional="hide"/>
+                            <field name="rfq_action_user_id" readonly="1" optional="hide"/>
+                            <field name="sale_action_user_id" readonly="1" optional="hide"/>
+                        </list>
+                    </field>
+                    <div class="d-flex justify-content-end gap-4 flex-wrap mt-2 coflow-crm-alt-summary-wrap"
+                         groups="coflow_crm_rfq_products_v19.group_crm_extended_user,!coflow_crm_rfq_products_v19.group_crm_full_access">
+                        <div>
+                            <div class="fw-bold text-end mb-1">Satış</div>
+                            <table class="table table-sm w-auto mb-0 coflow-crm-alt-summary-table">
+                                <tr>
+                                    <td class="pe-3 fw-bold text-end">KDV Hariç</td>
+                                    <td class="text-end">
+                                        <field name="sale_expected_untaxed_amount"
+                                               widget="monetary_after"
+                                               readonly="1"
+                                               options="{'currency_field': 'company_currency'}"/>
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+                        <div>
+                            <div class="fw-bold text-end mb-1">Mukayese</div>
+                            <table class="table table-sm w-auto mb-0 coflow-crm-alt-summary-table">
+                                <tr>
+                                    <td class="pe-3 fw-bold text-end">KDV Hariç</td>
+                                    <td class="text-end">
+                                        <field name="comparison_expected_untaxed_amount"
+                                               widget="monetary_after"
+                                               readonly="1"
+                                               options="{'currency_field': 'company_currency'}"/>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="pe-3 fw-bold text-end">KDV Dahil</td>
+                                    <td class="text-end">
+                                        <field name="comparison_expected_revenue"
+                                               widget="monetary_after"
+                                               readonly="1"
+                                               options="{'currency_field': 'company_currency'}"/>
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="d-flex justify-content-end gap-4 flex-wrap mt-2 coflow-crm-alt-summary-wrap"
+                         groups="sales_team.group_sale_salesman,sales_team.group_sale_salesman_all_leads,sales_team.group_sale_manager,coflow_crm_rfq_products_v19.group_crm_full_access,!coflow_crm_rfq_products_v19.group_crm_extended_user">
+                        <div>
+                            <div class="fw-bold text-end mb-1">Satış</div>
+                            <table class="table table-sm w-auto mb-0 coflow-crm-alt-summary-table">
+                                <tr>
+                                    <td class="pe-3 fw-bold text-end">KDV Hariç</td>
+                                    <td class="text-end">
+                                        <field name="sale_expected_untaxed_amount"
+                                               widget="monetary_after"
+                                               readonly="1"
+                                               options="{'currency_field': 'company_currency'}"/>
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+                        <div>
+                            <div class="fw-bold text-end mb-1">Mukayese</div>
+                            <table class="table table-sm w-auto mb-0 coflow-crm-alt-summary-table">
+                                <tr>
+                                    <td class="pe-3 fw-bold text-end">KDV Hariç</td>
+                                    <td class="text-end">
+                                        <field name="comparison_expected_untaxed_amount"
+                                               widget="monetary_after"
+                                               readonly="1"
+                                               options="{'currency_field': 'company_currency'}"/>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="pe-3 fw-bold text-end">KDV Dahil</td>
+                                    <td class="text-end">
+                                        <field name="comparison_expected_revenue"
+                                               widget="monetary_after"
+                                               readonly="1"
+                                               options="{'currency_field': 'company_currency'}"/>
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="d-flex justify-content-end mt-2 coflow-crm-alt-summary-wrap"
+                         groups="base.group_system,purchase.group_purchase_user,coflow_crm_rfq_products_v19.group_purchase_rfq,!coflow_crm_rfq_products_v19.group_crm_full_access">
+                        <table class="table table-sm w-auto mb-0">
+                            <tr>
+                                <td class="pe-3 fw-bold text-end">KDV Hariç</td>
+                                <td class="text-end">
+                                    <field name="purchase_expected_untaxed_amount"
+                                           widget="monetary_after"
+                                           readonly="1"
+                                           options="{'currency_field': 'company_currency'}"/>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="pe-3 fw-bold text-end">KDV Dahil</td>
+                                <td class="text-end">
+                                    <field name="purchase_expected_revenue"
+                                           widget="monetary_after"
+                                           readonly="1"
+                                           options="{'currency_field': 'company_currency'}"/>
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+                </page>
+            </xpath>
+
+            <xpath expr="//page[@name='alternative_products']" position="after">
+                <page string="Satış Teklifleri" name="sales_quotations"
+                      groups="sales_team.group_sale_salesman,sales_team.group_sale_manager,!purchase.group_purchase_user,!coflow_crm_rfq_products_v19.group_purchase_rfq,!coflow_crm_rfq_products_v19.group_crm_full_access,!coflow_crm_rfq_products_v19.group_crm_extended_user">
+                    <field name="order_ids" nolabel="1" readonly="1">
+                        <list string="Satış Teklifleri" create="0" delete="0">
+                            <field name="crm_revision_code" string="Teklif Revizyonu"/>
+                            <field name="name" string="Teklif No"/>
+                            <field name="partner_id" string="Müşteri"/>
+                            <field name="date_order" string="Tarih"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="amount_total" string="Toplam"/>
+                            <field name="state" string="Durum"
+                                   decoration-info="state == 'draft'"
+                                   decoration-primary="state == 'sent'"
+                                   decoration-success="state in ('sale', 'done')"
+                                   decoration-muted="state == 'cancel'"
+                                   widget="badge"/>
+                        </list>
+                    </field>
+                </page>
+                <page string="Satış Teklifleri" name="sales_quotations_full_access"
+                      groups="coflow_crm_rfq_products_v19.group_crm_full_access,coflow_crm_rfq_products_v19.group_crm_extended_user">
+                    <field name="order_ids" nolabel="1" readonly="1">
+                        <list string="Satış Teklifleri" create="0" delete="0">
+                            <field name="crm_revision_code" string="Teklif Revizyonu"/>
+                            <field name="name" string="Teklif No"/>
+                            <field name="partner_id" string="Müşteri"/>
+                            <field name="date_order" string="Tarih"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="amount_total" string="Toplam"/>
+                            <field name="state" string="Durum"
+                                   decoration-info="state == 'draft'"
+                                   decoration-primary="state == 'sent'"
+                                   decoration-success="state in ('sale', 'done')"
+                                   decoration-muted="state == 'cancel'"
+                                   widget="badge"/>
+                        </list>
+                    </field>
+                </page>
+                <page string="Satış Şartları" name="sale_terms_tab"
+                      groups="sales_team.group_sale_salesman,sales_team.group_sale_manager,!purchase.group_purchase_user,!coflow_crm_rfq_products_v19.group_purchase_rfq,!coflow_crm_rfq_products_v19.group_crm_full_access,!coflow_crm_rfq_products_v19.group_crm_extended_user">
+                    <group col="2">
+                        <group string="Ödeme">
+                            <field name="sale_payment_term_id"/>
+                            <field name="sale_advance_rate"/>
+                        </group>
+                        <group string="Teslimat">
+                            <field name="sale_delivery_time_days"/>
+                            <field name="sale_delivery_method"/>
+                            <field name="sale_delivery_location"/>
+                            <field name="sale_transportation_included"/>
+                            <field name="sale_installation_required"/>
+                        </group>
+                        <group string="Finansal">
+                            <field name="sale_vat_included"/>
+                        </group>
+                        <group string="Özel Şartlar">
+                            <field name="sale_special_order_terms" widget="text" nolabel="1"/>
+                            <field name="sale_terms"
+                                   widget="text"
+                                   nolabel="1"
+                                   placeholder="Satış şartlarını giriniz..."/>
+                        </group>
+                    </group>
+                </page>
+                <page string="Satış Şartları" name="sale_terms_tab_purchase_readonly"
+                      groups="purchase.group_purchase_user,coflow_crm_rfq_products_v19.group_purchase_rfq,!coflow_crm_rfq_products_v19.group_crm_full_access,!coflow_crm_rfq_products_v19.group_crm_extended_user">
+                    <group col="2">
+                        <group string="Ödeme">
+                            <field name="sale_payment_term_id" readonly="1"/>
+                            <field name="sale_advance_rate" readonly="1"/>
+                        </group>
+                        <group string="Teslimat">
+                            <field name="sale_delivery_time_days" readonly="1"/>
+                            <field name="sale_delivery_method" readonly="1"/>
+                            <field name="sale_delivery_location" readonly="1"/>
+                            <field name="sale_transportation_included" readonly="1"/>
+                            <field name="sale_installation_required" readonly="1"/>
+                        </group>
+                        <group string="Finansal">
+                            <field name="sale_vat_included" readonly="1"/>
+                        </group>
+                        <group string="Özel Şartlar">
+                            <field name="sale_special_order_terms" widget="text" nolabel="1" readonly="1"/>
+                            <field name="sale_terms"
+                                   widget="text"
+                                   nolabel="1"
+                                   placeholder="Satış şartlarını giriniz..."
+                                   readonly="1"/>
+                        </group>
+                    </group>
+                </page>
+                <page string="Satış Şartları" name="sale_terms_tab_full_access"
+                      groups="coflow_crm_rfq_products_v19.group_crm_full_access,coflow_crm_rfq_products_v19.group_crm_extended_user">
+                    <group col="2">
+                        <group string="Ödeme">
+                            <field name="sale_payment_term_id"/>
+                            <field name="sale_advance_rate"/>
+                        </group>
+                        <group string="Teslimat">
+                            <field name="sale_delivery_time_days"/>
+                            <field name="sale_delivery_method"/>
+                            <field name="sale_delivery_location"/>
+                            <field name="sale_transportation_included"/>
+                            <field name="sale_installation_required"/>
+                        </group>
+                        <group string="Finansal">
+                            <field name="sale_vat_included"/>
+                        </group>
+                        <group string="Özel Şartlar">
+                            <field name="sale_special_order_terms" widget="text" nolabel="1"/>
+                            <field name="sale_terms"
+                                   widget="text"
+                                   nolabel="1"
+                                   placeholder="Satış şartlarını giriniz..."/>
+                        </group>
+                    </group>
+                </page>
+                <page string="Satınalma Şartları" name="purchase_terms_tab"
+                      groups="purchase.group_purchase_user,coflow_crm_rfq_products_v19.group_purchase_rfq,coflow_crm_rfq_products_v19.group_crm_full_access,coflow_crm_rfq_products_v19.group_crm_extended_user">
+                    <group col="2">
+                        <group string="Ödeme">
+                            <field name="purchase_payment_term_id"/>
+                            <field name="purchase_advance_rate"/>
+                        </group>
+                        <group string="Teslimat">
+                            <field name="purchase_delivery_time_days"/>
+                            <field name="purchase_delivery_method"/>
+                            <field name="purchase_delivery_location"/>
+                            <field name="purchase_transportation_included"/>
+                            <field name="purchase_installation_required"/>
+                        </group>
+                        <group string="Finansal">
+                            <field name="purchase_vat_included"/>
+                        </group>
+                        <group string="Özel Şartlar">
+                            <field name="purchase_special_order_terms" widget="text" nolabel="1"/>
+                            <field name="purchase_terms"
+                                   widget="text"
+                                   nolabel="1"
+                                   placeholder="Satınalma şartlarını giriniz..."/>
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+
+            <xpath expr="//page[@name='internal_notes']" position="attributes">
+                <attribute name="groups">sales_team.group_sale_salesman,sales_team.group_sale_manager,crm.group_crm_user,crm.group_crm_manager,purchase.group_purchase_user,coflow_crm_rfq_products_v19.group_purchase_rfq,coflow_crm_rfq_products_v19.group_crm_full_access,coflow_crm_rfq_products_v19.group_crm_extended_user</attribute>
+            </xpath>
+            <xpath expr="//page[@name='extra']" position="attributes">
+                <attribute name="groups">sales_team.group_sale_salesman,sales_team.group_sale_manager,crm.group_crm_user,crm.group_crm_manager,coflow_crm_rfq_products_v19.group_crm_full_access,coflow_crm_rfq_products_v19.group_crm_extended_user</attribute>
+            </xpath>
+            <xpath expr="//page[@name='lead']" position="attributes">
+                <attribute name="groups">sales_team.group_sale_salesman,sales_team.group_sale_manager,crm.group_crm_user,crm.group_crm_manager,purchase.group_purchase_user,coflow_crm_rfq_products_v19.group_purchase_rfq,coflow_crm_rfq_products_v19.group_crm_full_access,coflow_crm_rfq_products_v19.group_crm_extended_user</attribute>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- CRM Lead Tree View - RFQ Count Column (Optional) -->
+    <record id="crm_lead_view_list_rfq" model="ir.ui.view">
+        <field name="name">crm.lead.list.rfq</field>
+        <field name="model">crm.lead</field>
+        <field name="inherit_id" ref="crm.crm_case_tree_view_leads"/>
+        <field name="priority">20</field>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='partner_id']" position="after">
+                <field name="rfq_count" string="RFQ" optional="hide"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="crm_lead_view_form_hide_quotations_for_purchase" model="ir.ui.view">
+        <field name="name">crm.lead.form.hide.quotations.purchase</field>
+        <field name="model">crm.lead</field>
+        <field name="inherit_id" ref="sale_crm.crm_case_form_view_oppor"/>
+        <field name="arch" type="xml">
+            <xpath expr="//button[@name='action_view_sale_quotation']" position="attributes">
+                <attribute name="groups">sales_team.group_sale_salesman,sales_team.group_sale_manager,coflow_crm_rfq_products_v19.group_crm_full_access,coflow_crm_rfq_products_v19.group_crm_extended_user,!purchase.group_purchase_user,!coflow_crm_rfq_products_v19.group_purchase_rfq</attribute>
+            </xpath>
+            <xpath expr="//button[@name='action_view_sale_order']" position="attributes">
+                <attribute name="groups">!purchase.group_purchase_user,!coflow_crm_rfq_products_v19.group_purchase_rfq</attribute>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="crm_lead_view_form_hide_won_lost_for_purchase" model="ir.ui.view">
+        <field name="name">crm.lead.form.hide.won.lost.purchase</field>
+        <field name="model">crm.lead</field>
+        <field name="inherit_id" ref="crm.crm_lead_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//button[@name='action_set_won_rainbowman']" position="attributes">
+                <attribute name="groups">!purchase.group_purchase_user,!coflow_crm_rfq_products_v19.group_purchase_rfq</attribute>
+            </xpath>
+            <xpath expr="//button[@name='%(crm.crm_lead_lost_action)d']" position="attributes">
+                <attribute name="groups">!purchase.group_purchase_user,!coflow_crm_rfq_products_v19.group_purchase_rfq</attribute>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="crm_lead_view_form_expected_revenue_purchase" model="ir.ui.view">
+        <field name="name">crm.lead.form.expected.revenue.purchase</field>
+        <field name="model">crm.lead</field>
+        <field name="inherit_id" ref="crm.crm_lead_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='expected_revenue']" position="attributes">
+                <attribute name="string">Müşteri Siparişinin KDV Dahil Toplamı</attribute>
+                <attribute name="groups">!purchase.group_purchase_user,!coflow_crm_rfq_products_v19.group_purchase_rfq,!coflow_crm_rfq_products_v19.group_crm_full_access,!coflow_crm_rfq_products_v19.group_crm_extended_user</attribute>
+                <attribute name="readonly">1</attribute>
+            </xpath>
+            <xpath expr="//label[@for='expected_revenue' and contains(@class, 'oe_edit_only')]" position="replace">
+                <label for="expected_revenue"
+                       class="o_form_label oe_edit_only"
+                       groups="!purchase.group_purchase_user,!coflow_crm_rfq_products_v19.group_purchase_rfq,!coflow_crm_rfq_products_v19.group_crm_full_access,!coflow_crm_rfq_products_v19.group_crm_extended_user"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="crm_lead_view_form_budget_amount_sales" model="ir.ui.view">
+        <field name="name">crm.lead.form.budget.amount.sales</field>
+        <field name="model">crm.lead</field>
+        <field name="inherit_id" ref="crm.crm_lead_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='expected_revenue']/ancestor::div[hasclass('d-flex')][1]" position="attributes">
+                <attribute name="class" add="coflow-crm-expected-inline-row" separator=" "/>
+            </xpath>
+            <xpath expr="//field[@name='expected_revenue']" position="attributes">
+                <attribute name="class" add="coflow-crm-expected-inline-value" separator=" "/>
+                <attribute name="options">{'currency_field': 'company_currency', 'no_symbol': True}</attribute>
+            </xpath>
+            <xpath expr="//field[@name='expected_revenue']" position="after">
+                <field name="company_currency"
+                       readonly="1"
+                       class="coflow-crm-inline-currency"
+                       options="{'no_open': True, 'no_create': True, 'no_create_edit': True}"
+                       groups="!purchase.group_purchase_user,!coflow_crm_rfq_products_v19.group_purchase_rfq,!coflow_crm_rfq_products_v19.group_crm_full_access,!coflow_crm_rfq_products_v19.group_crm_extended_user"/>
+            </xpath>
+            <xpath expr="//field[@name='expected_revenue']/ancestor::h2[1]" position="attributes">
+                <attribute name="class" add="coflow-crm-revenue-budget-block" separator=" "/>
+            </xpath>
+            <xpath expr="//field[@name='expected_revenue']/ancestor::div[hasclass('d-flex')]" position="after">
+                <field name="x_budget_currency_tracking_id" invisible="1"/>
+                <div class="d-flex flex-wrap align-items-baseline mt-1 coflow-crm-budget-summary-wrap"
+                     groups="coflow_crm_rfq_products_v19.group_crm_full_access,coflow_crm_rfq_products_v19.group_crm_extended_user,purchase.group_purchase_user,coflow_crm_rfq_products_v19.group_purchase_rfq">
+                    <table class="coflow-crm-budget-summary-table">
+                        <tr groups="coflow_crm_rfq_products_v19.group_crm_full_access,coflow_crm_rfq_products_v19.group_crm_extended_user">
+                            <td class="coflow-crm-budget-summary-label">Müşteri Siparişinin KDV Dahil Toplamı:</td>
+                            <td class="coflow-crm-budget-summary-value">
+                                <div class="coflow-crm-budget-summary-main-line">
+                                    <field name="expected_revenue"
+                                           widget="monetary_after"
+                                           readonly="1"
+                                           class="o_input_13ch coflow-crm-budget-summary-amount"
+                                           options="{'currency_field': 'company_currency', 'no_symbol': True}"/>
+                                    <field name="company_currency"
+                                           readonly="1"
+                                           class="coflow-crm-budget-summary-currency"
+                                           options="{'no_open': True, 'no_create': True, 'no_create_edit': True}"/>
+                                </div>
+                                <div class="text-muted coflow-crm-budget-summary-kdv-note" style="font-size: 11px;">
+                                    (<span>KDV Hariç: </span>
+                                    <field name="customer_order_untaxed_amount"
+                                           widget="monetary_after"
+                                           readonly="1"
+                                           class="o_input_13ch"
+                                           options="{'currency_field': 'company_currency', 'no_symbol': True}"/>)
+                                </div>
+                            </td>
+                        </tr>
+                        <tr groups="coflow_crm_rfq_products_v19.group_crm_full_access,purchase.group_purchase_user,coflow_crm_rfq_products_v19.group_purchase_rfq">
+                            <td class="coflow-crm-budget-summary-label">Alınan tüm RFQ’ların KDV Dahil Toplamı:</td>
+                            <td class="coflow-crm-budget-summary-value">
+                                <div class="coflow-crm-budget-summary-main-line">
+                                    <field name="purchase_expected_revenue"
+                                           widget="monetary_after"
+                                           readonly="1"
+                                           class="o_input_13ch coflow-crm-budget-summary-amount"
+                                           options="{'currency_field': 'company_currency', 'no_symbol': True}"/>
+                                    <field name="company_currency"
+                                           readonly="1"
+                                           class="coflow-crm-budget-summary-currency"
+                                           options="{'no_open': True, 'no_create': True, 'no_create_edit': True}"/>
+                                </div>
+                                <div class="text-muted coflow-crm-budget-summary-kdv-note" style="font-size: 11px;">
+                                    (<span>KDV Hariç: </span>
+                                    <field name="purchase_expected_untaxed_amount"
+                                           widget="monetary_after"
+                                           readonly="1"
+                                           class="o_input_13ch"
+                                           options="{'currency_field': 'company_currency', 'no_symbol': True}"/>)
+                                </div>
+                            </td>
+                        </tr>
+                        <tr groups="coflow_crm_rfq_products_v19.group_crm_full_access,coflow_crm_rfq_products_v19.group_crm_extended_user,purchase.group_purchase_user,coflow_crm_rfq_products_v19.group_purchase_rfq">
+                            <td class="coflow-crm-budget-summary-label">Tedarikçi Siparişlerinin KDV Dahil Toplamı:</td>
+                            <td class="coflow-crm-budget-summary-value">
+                                <div class="coflow-crm-budget-summary-main-line">
+                                    <field name="ordered_purchase_cost_amount"
+                                           widget="monetary_after"
+                                           readonly="1"
+                                           class="o_input_13ch coflow-crm-budget-summary-amount"
+                                           options="{'currency_field': 'company_currency', 'no_symbol': True}"/>
+                                    <field name="company_currency"
+                                           readonly="1"
+                                           class="coflow-crm-budget-summary-currency"
+                                           options="{'no_open': True, 'no_create': True, 'no_create_edit': True}"/>
+                                </div>
+                                <div class="text-muted coflow-crm-budget-summary-kdv-note" style="font-size: 11px;">
+                                    (<span>KDV Hariç: </span>
+                                    <field name="ordered_purchase_cost_untaxed_amount"
+                                           widget="monetary_after"
+                                           readonly="1"
+                                           class="o_input_13ch"
+                                           options="{'currency_field': 'company_currency', 'no_symbol': True}"/>)
+                                </div>
+                            </td>
+                        </tr>
+                        <tr groups="coflow_crm_rfq_products_v19.group_crm_full_access">
+                            <td class="coflow-crm-budget-summary-label">Siparişin Brüt Kârı:</td>
+                            <td class="coflow-crm-budget-summary-value">
+                                <div class="coflow-crm-budget-summary-main-line">
+                                    <field name="expected_profit_amount"
+                                           widget="monetary_after"
+                                           readonly="1"
+                                           class="o_input_13ch coflow-crm-budget-summary-amount"
+                                           options="{'currency_field': 'company_currency', 'no_symbol': True}"/>
+                                    <field name="company_currency"
+                                           readonly="1"
+                                           class="coflow-crm-budget-summary-currency"
+                                           options="{'no_open': True, 'no_create': True, 'no_create_edit': True}"/>
+                                </div>
+                                <div class="text-muted coflow-crm-budget-summary-kdv-note" style="font-size: 11px;">
+                                    (<span>KDV Hariç: </span>
+                                    <field name="expected_profit_untaxed_amount"
+                                           widget="monetary_after"
+                                           readonly="1"
+                                           class="o_input_13ch"
+                                           options="{'currency_field': 'company_currency', 'no_symbol': True}"/>)
+                                </div>
+                            </td>
+                        </tr>
+                        <tr groups="coflow_crm_rfq_products_v19.group_crm_full_access">
+                            <td class="coflow-crm-budget-summary-label">Bütçe:</td>
+                            <td class="coflow-crm-budget-summary-value">
+                                <div class="coflow-crm-budget-summary-main-line">
+                                    <field name="x_budget_amount"
+                                           widget="monetary_grouped_input"
+                                           class="o_input_13ch coflow-crm-budget-summary-amount"
+                                           options="{'currency_field': 'x_budget_currency_id', 'no_symbol': True}"/>
+                                    <field name="x_budget_currency_id"
+                                           class="coflow-crm-budget-summary-currency"
+                                           options="{'no_open': True, 'no_create': True, 'no_create_edit': True}"/>
+                                </div>
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+                <div class="mt-1"
+                     groups="sales_team.group_sale_salesman,sales_team.group_sale_manager,!purchase.group_purchase_user,!coflow_crm_rfq_products_v19.group_purchase_rfq,!coflow_crm_rfq_products_v19.group_crm_full_access,!coflow_crm_rfq_products_v19.group_crm_extended_user">
+                    <span class="o_form_label oe_edit_only">Müşteri Siparişinin KDV Hariç Toplamı</span>
+                    <div class="coflow-crm-expected-inline-row">
+                        <field name="customer_order_untaxed_amount"
+                               widget="monetary"
+                               readonly="1"
+                               class="o_input_13ch coflow-crm-expected-inline-value"
+                               options="{'currency_field': 'company_currency', 'no_symbol': True}"/>
+                        <field name="company_currency"
+                               readonly="1"
+                               class="coflow-crm-inline-currency"
+                               options="{'no_open': True, 'no_create': True, 'no_create_edit': True}"/>
+                    </div>
+                </div>
+                <div class="d-flex flex-wrap align-items-baseline mt-1 coflow-crm-budget-inline-row"
+                     groups="sales_team.group_sale_salesman,sales_team.group_sale_manager,!purchase.group_purchase_user,!coflow_crm_rfq_products_v19.group_purchase_rfq,!coflow_crm_rfq_products_v19.group_crm_full_access,!coflow_crm_rfq_products_v19.group_crm_extended_user">
+                    <span class="opacity-50 me-2 coflow-crm-budget-inline-label">Bütçe</span>
+                    <field name="x_budget_amount"
+                           widget="monetary_grouped_input"
+                           class="o_input_13ch coflow-crm-budget-inline-value me-2"
+                           options="{'currency_field': 'x_budget_currency_id', 'no_symbol': True}"/>
+                    <field name="x_budget_currency_id"
+                           class="coflow-crm-inline-currency"
+                           options="{'no_open': True, 'no_create': True, 'no_create_edit': True}"/>
+                </div>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="crm_lead_kanban_show_purchase_users" model="ir.ui.view">
+        <field name="name">crm.lead.kanban.show.purchase.users</field>
+        <field name="model">crm.lead</field>
+        <field name="inherit_id" ref="crm.crm_case_kanban_view_leads"/>
+        <field name="arch" type="xml">
+            <xpath expr="//kanban" position="inside">
+                <field name="purchase_user_ids"/>
+                <field name="purchase_expected_revenue"/>
+                <field name="ordered_purchase_cost_amount"/>
+            </xpath>
+            <xpath expr="//t[@t-name='card']//div[hasclass('o_kanban_card_crm_lead_revenue')]" position="replace">
+                <div class="o_kanban_card_crm_lead_revenue"
+                     groups="purchase.group_purchase_user,coflow_crm_rfq_products_v19.group_purchase_rfq">
+                    <t t-if="record.expected_revenue.raw_value" groups="coflow_crm_rfq_products_v19.group_crm_full_access">
+                        <field name="expected_revenue"
+                               widget="monetary_after"
+                               options="{'currency_field': 'company_currency'}"/>
+                    </t>
+                    <t t-if="record.purchase_expected_revenue.raw_value" groups="!coflow_crm_rfq_products_v19.group_crm_full_access">
+                        <field name="purchase_expected_revenue"
+                               widget="monetary_after"
+                               options="{'currency_field': 'company_currency'}"/>
+                    </t>
+                </div>
+                <div class="o_kanban_card_crm_lead_revenue"
+                     groups="!purchase.group_purchase_user,!coflow_crm_rfq_products_v19.group_purchase_rfq">
+                    <t t-if="record.expected_revenue.raw_value">
+                        <field name="expected_revenue" widget="monetary_after" options="{'currency_field': 'company_currency'}"/>
+                        <span t-if="record.recurring_revenue and record.recurring_revenue.raw_value" groups="crm.group_use_recurring_revenues"> + </span>
+                    </t>
+                    <t t-if="record.recurring_revenue and record.recurring_revenue.raw_value">
+                        <field class="me-1" name="recurring_revenue" widget="monetary_after" options="{'currency_field': 'company_currency'}" groups="crm.group_use_recurring_revenues"/>
+                        <field name="recurring_plan" groups="crm.group_use_recurring_revenues"/>
+                    </t>
+                </div>
+                <t t-if="record.ordered_purchase_cost_amount and record.ordered_purchase_cost_amount.raw_value">
+                    <div class="text-muted small"
+                         groups="coflow_crm_rfq_products_v19.group_crm_full_access,coflow_crm_rfq_products_v19.group_crm_extended_user,purchase.group_purchase_user,coflow_crm_rfq_products_v19.group_purchase_rfq">
+                        <span>Sipariş Geçilen Kalemlerin Maliyeti: </span>
+                        <field name="ordered_purchase_cost_amount"
+                               widget="monetary_after"
+                               options="{'currency_field': 'company_currency'}"/>
+                    </div>
+                </t>
+            </xpath>
+            <xpath expr="//footer//div[contains(@class, 'ms-auto')]" position="inside">
+                <field name="purchase_user_ids" widget="many2many_avatar_user" class="ms-2"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="crm_lead_search_my_pipeline_include_purchase" model="ir.ui.view">
+        <field name="name">crm.lead.search.my.pipeline.include.purchase</field>
+        <field name="model">crm.lead</field>
+        <field name="inherit_id" ref="crm.view_crm_case_opportunities_filter"/>
+        <field name="arch" type="xml">
+            <xpath expr="//filter[@name='assigned_to_me']" position="attributes">
+                <attribute name="domain">['|', ('user_id', '=', uid), ('purchase_user_ids', 'in', uid)]</attribute>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="crm_lead_kanban_request_permission_button" model="ir.ui.view">
+        <field name="name">crm.lead.kanban.request.permission.button</field>
+        <field name="model">crm.lead</field>
+        <field name="inherit_id" ref="crm.crm_case_kanban_view_leads"/>
+        <field name="arch" type="xml">
+            <xpath expr="//kanban/templates/t[@t-name='card']/footer" position="inside">
+                <button type="object"
+                        name="action_request_stage_change"
+                        class="btn btn-light btn-sm me-2"
+                        string="İzin İste"
+                        groups="sales_team.group_sale_salesman,sales_team.group_sale_manager,crm.group_crm_user,crm.group_crm_manager"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="crm_lead_view_form_hide_probability" model="ir.ui.view">
+        <field name="name">crm.lead.form.hide.probability</field>
+        <field name="model">crm.lead</field>
+        <field name="inherit_id" ref="crm.crm_lead_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//label[@for='probability']/.." position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="crm_lead_view_form_hide_enrich_button" model="ir.ui.view">
+        <field name="name">crm.lead.form.hide.enrich.button</field>
+        <field name="model">crm.lead</field>
+        <field name="inherit_id" ref="crm_iap_enrich.crm_lead_view_form"/>
+        <field name="priority">9999</field>
+        <field name="arch" type="xml">
+            <!-- Lead için Enrich butonu -->
+            <xpath expr="//button[@name='iap_enrich' and contains(@invisible,'opportunity')]" position="replace"/>
+            <!-- Opportunity için Enrich butonu -->
+            <xpath expr="//button[@name='iap_enrich' and contains(@invisible,'lead')]" position="replace"/>
+            <!-- show_enrich_button alanı -->
+            <xpath expr="//field[@name='show_enrich_button']" position="replace"/>
+        </field>
+    </record>
+
+    <record id="crm_lead_kanban_hide_probability" model="ir.ui.view">
+        <field name="name">crm.lead.kanban.hide.probability</field>
+        <field name="model">crm.lead</field>
+        <field name="inherit_id" ref="crm.crm_case_kanban_view_leads"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='probability']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="crm_lead_view_form_remove_expected_revenue_at_text" model="ir.ui.view">
+        <field name="name">crm.lead.form.remove.expected.revenue.at.text</field>
+        <field name="model">crm.lead</field>
+        <field name="inherit_id" ref="crm.crm_lead_view_form"/>
+        <field name="priority">999</field>
+        <field name="arch" type="xml">
+            <xpath expr="//span[@class='opacity-50 p-2' and @groups='!crm.group_use_recurring_revenues']" position="replace"/>
+        </field>
+    </record>
+
+    <record id="crm_lead_view_form_partner_label_firma" model="ir.ui.view">
+        <field name="name">crm.lead.form.partner.label.firma</field>
+        <field name="model">crm.lead</field>
+        <field name="inherit_id" ref="crm.crm_lead_view_form"/>
+        <field name="arch" type="xml">
+            <!-- Lead grubunda partner_id = Firma (müşteri şirketi) olarak kalır -->
+            <xpath expr="//group[@name='lead_partner']/field[@name='partner_id']" position="attributes">
+                <attribute name="string">Firma</attribute>
+            </xpath>
+            <!-- Fırsat grubunda partner_id = Kontak; Firma alanı crm_clean_setup_v19 tarafından commercial_partner_id olarak eklenir -->
+            <xpath expr="//group[@name='opportunity_partner']/field[@name='partner_id']" position="attributes">
+                <attribute name="string">Kontak</attribute>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

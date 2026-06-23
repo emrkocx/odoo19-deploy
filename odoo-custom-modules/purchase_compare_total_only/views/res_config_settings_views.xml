@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form_purchase_compare_total_only" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.purchase.compare.total.only</field>
+        <field name="model">res.config.settings</field>
+        <field name="priority" eval="30"/>
+        <field name="inherit_id" ref="purchase.res_config_settings_view_form_purchase"/>
+        <field name="arch" type="xml">
+            <xpath expr="//app[@name='purchase']/block[@name='purchase_setting_container']/setting[@id='manage_purchase_agreements']" position="after">
+                <setting id="purchase_compare_total_only_setting" string="Alternative RFQ Comparison" invisible="not module_purchase_requisition">
+                    <div class="content-group">
+                        <div class="mt16 row">
+                            <label for="purchase_compare_total_only_enabled" class="col-lg-4 o_light_label"/>
+                            <field name="purchase_compare_total_only_enabled" class="col-lg-8"/>
+                        </div>
+                        <div class="text-muted">
+                            Always determine the best vendor from the tax-included total after currency normalization.
+                        </div>
+                        <div class="mt16 row">
+                            <label for="purchase_compare_highlight_unit_price" class="col-lg-4 o_light_label"/>
+                            <field name="purchase_compare_highlight_unit_price" class="col-lg-8"/>
+                        </div>
+                        <div class="text-muted">
+                            Keep the green highlight on unit price columns together with total columns.
+                        </div>
+                    </div>
+                </setting>
+            </xpath>
+        </field>
+    </record>
+</odoo>

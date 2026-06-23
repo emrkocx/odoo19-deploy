@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="crm_lead_view_form_hide_sale_orders_purchase" model="ir.ui.view">
+        <field name="name">crm.lead.form.hide.sale.orders.purchase</field>
+        <field name="model">crm.lead</field>
+        <field name="inherit_id" ref="sale_crm.crm_case_form_view_oppor"/>
+        <field name="priority">200</field>
+        <field name="arch" type="xml">
+            <xpath expr="//button[@name='action_view_sale_order']" position="attributes">
+                <attribute name="groups">!purchase.group_purchase_user,!coflow_crm_rfq_products_v19.group_purchase_rfq</attribute>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="crm_lead_view_form_hide_sale_orders_purchase_root" model="ir.ui.view">
+        <field name="name">crm.lead.form.hide.sale.orders.purchase.root</field>
+        <field name="model">crm.lead</field>
+        <field name="inherit_id" ref="crm.crm_lead_view_form"/>
+        <field name="priority">200</field>
+        <field name="arch" type="xml">
+            <xpath expr="//button[@name='action_view_sale_order']" position="attributes">
+                <attribute name="groups">!purchase.group_purchase_user,!coflow_crm_rfq_products_v19.group_purchase_rfq</attribute>
+            </xpath>
+        </field>
+    </record>
+</odoo>

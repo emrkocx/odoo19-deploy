@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="paperformat_crm_lead_general" model="report.paperformat">
+        <field name="name">CRM Lead A4</field>
+        <field name="default" eval="False"/>
+        <field name="format">A4</field>
+        <field name="orientation">Portrait</field>
+        <field name="margin_top">15</field>
+        <field name="margin_bottom">10</field>
+        <field name="margin_left">10</field>
+        <field name="margin_right">10</field>
+        <field name="header_line" eval="False"/>
+        <field name="header_spacing">5</field>
+        <field name="dpi">90</field>
+    </record>
+
+    <record id="action_report_crm_lead_general" model="ir.actions.report">
+        <field name="name">CRM Yazdır</field>
+        <field name="model">crm.lead</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">coflow_crm_rfq_products_v19.crm_lead_general_template</field>
+        <field name="report_file">coflow_crm_rfq_products_v19.crm_lead_general_template</field>
+        <field name="binding_model_id" eval="False"/>
+        <field name="binding_type">action</field>
+        <field name="paperformat_id" ref="coflow_crm_rfq_products_v19.paperformat_crm_lead_general"/>
+        <field name="print_report_name">'CRM - %s' % (object.name or '')</field>
+        <field name="attachment">'CRM - %s.pdf' % (object.name or object.id)</field>
+    </record>
+</odoo>

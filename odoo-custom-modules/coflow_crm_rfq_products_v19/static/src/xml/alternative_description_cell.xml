@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="coflow_crm_rfq_products_v19.ListRendererRecordRowAlternativeDescription"
+       t-inherit="web.ListRenderer.RecordRow"
+       t-inherit-mode="extension">
+        <xpath expr="//td[@t-att-name='column.name'][.//t[@t-if='canUseFormatter(column, record)']]"
+               position="attributes">
+            <attribute name="t-att-class">`${this.getCellClass(column, record)} ${column.attrs &amp;&amp; column.attrs.class ? column.attrs.class : ''}`</attribute>
+        </xpath>
+        <xpath expr="//td[@t-att-name='column.name']/t[@t-if='!isInvisible']/t[@t-if='canUseFormatter(column, record)']"
+               position="replace">
+            <t t-if="canUseFormatter(column, record) and column.attrs and column.attrs.class and column.attrs.class.includes('coflow-alt-description-field')">
+                <div class="coflow-alt-description-text" t-out="getFormattedValue(column, record)"/>
+            </t>
+            <t t-elif="canUseFormatter(column, record)" t-out="getFormattedValue(column, record)"/>
+        </xpath>
+    </t>
+
+</templates>

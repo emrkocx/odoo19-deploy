@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="account_tax_view_tree_sort_popup" model="ir.ui.view">
+            <field name="name">account.tax.popup.sort.list</field>
+            <field name="model">account.tax</field>
+            <field name="inherit_id" ref="account.account_tax_view_tree"/>
+            <field name="arch" type="xml">
+                <xpath expr="//list" position="attributes">
+                    <attribute name="default_order">sort_key asc</attribute>
+                </xpath>
+                <xpath expr="//list" position="inside">
+                    <field name="sort_key" invisible="1"/>
+                </xpath>
+            </field>
+        </record>
+
+        <record id="view_tax_tree_sort_popup" model="ir.ui.view">
+            <field name="name">account.tax.default.list.sort.popup</field>
+            <field name="model">account.tax</field>
+            <field name="inherit_id" ref="account.view_tax_tree"/>
+            <field name="arch" type="xml">
+                <xpath expr="//list" position="attributes">
+                    <attribute name="default_order">sort_key asc</attribute>
+                </xpath>
+                <xpath expr="//list" position="inside">
+                    <field name="sort_key" invisible="1"/>
+                </xpath>
+            </field>
+        </record>
+    </data>
+</odoo>

@@ -1,0 +1,172 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="crm_lead_general_template">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.basic_layout">
+                    <!-- Firma: commercial_partner_id (üst şirket veya partner_id'nin kendisi şirketse o) -->
+                    <t t-set="company" t-value="o.partner_id.commercial_partner_id if o.partner_id else o.commercial_partner_id"/>
+                    <!-- Kontak: partner_id eğer kişiyse (firma değilse), yoksa boş -->
+                    <t t-set="contact" t-value="o.partner_id if o.partner_id and not o.partner_id.is_company else False"/>
+                    <t t-set="crm_no" t-value="(o.crm_order_sequence or '').strip() or (o.name or '')"/>
+                    <div class="page">
+                        <style>
+                            .page {
+                                margin-top: 0;
+                            }
+                            .crm-doc {
+                                font-size: 11px;
+                                color: #111;
+                            }
+                            .crm-title {
+                                font-size: 24px;
+                                font-weight: 700;
+                                margin: 0 0 6mm 0;
+                            }
+                            .crm-subtitle {
+                                font-size: 15px;
+                                font-weight: 700;
+                                margin: 0 0 3mm 0;
+                            }
+                            .crm-grid {
+                                width: 100%;
+                                border-collapse: collapse;
+                                margin-bottom: 6mm;
+                            }
+                            .crm-grid th,
+                            .crm-grid td {
+                                border: 1px solid #555;
+                                padding: 3mm;
+                                vertical-align: top;
+                            }
+                            .crm-grid th {
+                                background: #f1f1f1;
+                                font-weight: 700;
+                            }
+                            .crm-kv td:first-child {
+                                width: 26%;
+                                font-weight: 700;
+                                background: #f8f8f8;
+                            }
+                            .crm-kv td:nth-child(2) {
+                                width: 24%;
+                            }
+                            .crm-kv td:nth-child(3) {
+                                width: 26%;
+                                font-weight: 700;
+                                background: #f8f8f8;
+                            }
+                            .crm-kv td:nth-child(4) {
+                                width: 24%;
+                            }
+                            .crm-text {
+                                white-space: pre-wrap;
+                            }
+                            .crm-section-gap {
+                                margin-top: 4mm;
+                            }
+                        </style>
+
+                        <div class="crm-doc">
+                            <div style="display: block; font-size: 16px; font-weight: 800; color: #111; margin: 0 0 3mm 0;">
+                                <span t-esc="crm_no"/>
+                            </div>
+                            <div class="crm-title">
+                                <span t-esc="o.name or ''"/>
+                            </div>
+
+                            <table class="crm-grid crm-kv">
+                                <tbody>
+                                    <tr>
+                                        <td>Firma Adı</td>
+                                        <td><span t-esc="(company and company.name) or o.partner_name or ''"/></td>
+                                        <td>İrtibat Ad Soyad</td>
+                                        <td><span t-esc="(contact and contact.name) or o.contact_name or ''"/></td>
+                                    </tr>
+                                    <tr>
+                                        <td>Firma Telefon</td>
+                                        <td><span t-esc="(company and company.phone) or ''"/></td>
+                                        <td>İrtibat Telefon</td>
+                                        <td><span t-esc="(contact and contact.phone) or ''"/></td>
+                                    </tr>
+                                    <tr>
+                                        <td>Firma E-Posta</td>
+                                        <td><span t-esc="(company and company.email) or ''"/></td>
+                                        <td>İrtibat E-Posta</td>
+                                        <td><span t-esc="(contact and contact.email) or ''"/></td>
+                                    </tr>
+                                    <tr>
+                                        <td>Satış Temsilcisi</td>
+                                        <td><span t-esc="o.user_id and o.user_id.name or ''"/></td>
+                                        <td>Beklenen Kapanış</td>
+                                        <td><span t-field="o.date_deadline"/></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+
+                            <div class="crm-subtitle">Talep Listesi</div>
+                            <table class="crm-grid">
+                                <thead>
+                                    <tr>
+                                        <th style="width: 7%;">Sıra</th>
+                                        <th style="width: 23%;">Ürün</th>
+                                        <th style="width: 50%;">Açıklama</th>
+                                        <th style="width: 20%;">Miktar / Birim</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr t-if="not o.product_ids">
+                                        <td colspan="4">Kayıtlı talep satırı bulunmuyor.</td>
+                                    </tr>
+                                    <tr t-foreach="o.product_ids.sorted(key=lambda l: (l.sequence, l.id))" t-as="line">
+                                        <td class="text-center"><span t-esc="line_index + 1"/></td>
+                                        <td><span t-esc="line.product_code_name or (line.product_id and line.product_id.display_name) or ''"/></td>
+                                        <td class="crm-text"><span t-esc="line.name or ''"/></td>
+                                        <td class="text-center">
+                                            <span t-esc="'%g' % (line.product_qty or 0.0)"/>
+                                            <span t-esc="' %s' % (line.product_uom_id.name or '') if line.product_uom_id else ''"/>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+
+                            <div class="crm-subtitle crm-section-gap">Satış Şartları</div>
+                            <table class="crm-grid crm-kv">
+                                <tbody>
+                                    <tr>
+                                        <td>Ödeme Şekli</td>
+                                        <td><span t-esc="o.sale_payment_term_id and o.sale_payment_term_id.name or ''"/></td>
+                                        <td>Teslim Süresi (Gün)</td>
+                                        <td><span t-esc="o.sale_delivery_time_days or 0"/></td>
+                                    </tr>
+                                    <tr>
+                                        <td>Teslim Şekli</td>
+                                        <td><span t-esc="dict(o._fields['sale_delivery_method'].selection).get(o.sale_delivery_method, '')"/></td>
+                                        <td>Teslim Yeri</td>
+                                        <td><span t-esc="o.sale_delivery_location or ''"/></td>
+                                    </tr>
+                                    <tr>
+                                        <td>Nakliye Dahildir</td>
+                                        <td><span t-esc="'Evet' if o.sale_transportation_included else 'Hayır'"/></td>
+                                        <td>Hesaba KDV Dahildir</td>
+                                        <td><span t-esc="'Evet' if o.sale_vat_included else 'Hayır'"/></td>
+                                    </tr>
+                                    <tr>
+                                        <td>Avans Oranı (%)</td>
+                                        <td><span t-esc="o.sale_advance_rate or 0.0"/></td>
+                                        <td>Montaj Gereklidir</td>
+                                        <td><span t-esc="'Evet' if o.sale_installation_required else 'Hayır'"/></td>
+                                    </tr>
+                                    <tr>
+                                        <td>Özel Şartlar</td>
+                                        <td colspan="3" class="crm-text"><span t-esc="o.sale_terms or ''"/></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

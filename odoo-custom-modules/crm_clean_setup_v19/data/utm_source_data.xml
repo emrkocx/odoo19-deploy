@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="0">
+        <record id="utm_source_website" model="utm.source">
+            <field name="name">Web Site</field>
+        </record>
+        <record id="utm_source_referans" model="utm.source">
+            <field name="name">Referans</field>
+        </record>
+        <record id="utm_source_linkedin" model="utm.source">
+            <field name="name">LinkedIn</field>
+        </record>
+        <record id="utm_source_instagram" model="utm.source">
+            <field name="name">Instagram</field>
+        </record>
+        <record id="utm_source_telefon" model="utm.source">
+            <field name="name">Telefon</field>
+        </record>
+        <record id="utm_source_etkinlik" model="utm.source">
+            <field name="name">Etkinlik / Fuar</field>
+        </record>
+    </data>
+</odoo>

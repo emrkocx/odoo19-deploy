@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="ir_cron_tcmb_currency_rates" model="ir.cron">
+        <field name="name">TCMB Kur Güncelleme</field>
+        <field name="model_id" ref="base.model_res_currency"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_update_tcmb_rates()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <!-- 15:45 Europe/Istanbul == 12:45 UTC -->
+        <field name="nextcall" eval="(datetime.utcnow().replace(hour=12, minute=45, second=0, microsecond=0) + (datetime.utcnow() &gt; datetime.utcnow().replace(hour=12, minute=45, second=0, microsecond=0) and relativedelta(days=1) or relativedelta())).strftime('%Y-%m-%d %H:%M:%S')"/>
+        <field name="active">True</field>
+    </record>
+</odoo>

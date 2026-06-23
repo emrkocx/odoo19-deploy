@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <!-- CRM Lead Order Sequence -->
+        <record id="seq_crm_lead_order" model="ir.sequence">
+            <field name="name">CRM Lead Order Sequence</field>
+            <field name="code">crm.lead.order</field>
+            <field name="prefix">CRM%(y)s%(month)s%(day)s-</field>
+            <field name="padding">3</field>
+            <field name="use_date_range">True</field>
+            <field name="company_id" eval="False"/>
+        </record>
+    </data>
+</odoo>

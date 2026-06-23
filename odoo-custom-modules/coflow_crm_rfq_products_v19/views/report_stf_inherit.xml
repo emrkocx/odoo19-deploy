@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_stf_sale_order_delivery_installation_notes_inherit"
+              inherit_id="coflow_crm_rfq_products_v19.report_stf_sale_order">
+        <xpath expr="//table[contains(@class, 'terms-table')]/tbody/tr[td[contains(normalize-space(.), 'NAKLİYE DURUMU')]]/td[contains(@class, 'terms-value')]"
+               position="replace">
+            <td class="terms-value">
+                <t t-set="transportation_value" t-value="o.sale_transportation_included"/>
+                <t t-set="is_transportation_included"
+                   t-value="transportation_value in (True, 1, '1', 'true', 'True', 'included', 'dahil', 'Dahil')"/>
+                <span t-esc="'DAHİL' if is_transportation_included else 'NAKLİYE HARİÇTİR.'"/>
+            </td>
+        </xpath>
+
+    </template>
+</odoo>

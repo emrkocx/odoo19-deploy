@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="mkf_template">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-set="mkf_date_raw" t-value="o.date_order.date() if o.date_order else (o.create_date.date() if o.create_date else False)"/>
+                <t t-set="mkf_date" t-value="mkf_date_raw and mkf_date_raw.strftime('%d-%m-%Y') or ''"/>
+                <t t-set="mkf_name" t-value="o._get_mkf_reference_name()"/>
+                <t t-set="selected_alt_line_ids" t-value="o.env.context.get('mkf_selected_alt_line_ids') or []"/>
+                <t t-set="purchase_line_ids" t-value="o.env.context.get('mkf_purchase_line_ids') or []"/>
+                <t t-set="alt_lines_all" t-value="o.crm_lead_id and o.crm_lead_id.alternative_product_ids or o.env['crm.lead.alternative.product']"/>
+                <t t-set="alt_lines" t-value="purchase_line_ids and alt_lines_all.filtered(lambda l: l.purchase_order_line_id and l.purchase_order_line_id.id in purchase_line_ids) or alt_lines_all"/>
+                <t t-set="selected_alt_lines" t-value="selected_alt_line_ids and alt_lines.filtered(lambda l: l.id in selected_alt_line_ids) or alt_lines.filtered(lambda l: l.is_selected)"/>
+                <t t-set="vendors" t-value="alt_lines.mapped('rfq_id').mapped('partner_id').sorted('name')"/>
+                <t t-set="line_rows" t-value="list(dict.fromkeys([
+                    (
+                        l.product_id.id,
+                        round((l.purchase_qty_snapshot if l.has_purchase_snapshot else l.product_qty) or 0.0, 6),
+                        l.product_uom_id.id or False,
+                    )
+                    for l in alt_lines
+                ]))"/>
+                <div class="page">
+                    <style type="text/css">
+                        .mkf-doc { font-size: 10px; color: #000; }
+                        .mkf-title { font-size: 20px; font-weight: 700; text-align: center; margin: 6px 0 8px; }
+                        .mkf-grid { width: 100%; border-collapse: collapse; }
+                        .mkf-grid td, .mkf-grid th { border: 1px solid #000; padding: 3px 5px; vertical-align: top; }
+                        .mkf-grid th { text-align: center; font-weight: 700; }
+                        .text-right { text-align: right; }
+                        .text-center { text-align: center; }
+                        .fw-bold { font-weight: 700; }
+                        .sign-block { page-break-inside: avoid; break-inside: avoid; }
+                        .sign-block table,
+                        .sign-block tr,
+                        .sign-block td { page-break-inside: avoid; break-inside: avoid; }
+                    </style>
+
+                    <div class="mkf-doc">
+                        <table class="mkf-grid">
+                            <tr>
+                                <td style="width: 70%;">
+                                    <div class="mkf-title">MUKAYESE FORMU (MKF)</div>
+                                </td>
+                                <td style="width: 30%; padding: 0;">
+                                    <table class="mkf-grid" style="border: 0; border-collapse: collapse;">
+                                        <tr>
+                                            <td style="border-left: 0; border-top: 0;">Duzenleme Tarihi</td>
+                                            <td style="border-right: 0; border-top: 0;">: <span t-esc="mkf_date"/></td>
+                                        </tr>
+                                      
+                                        <tr>
+                                            <td style="border-left: 0; border-bottom: 0;">Belge No</td>
+                                            <td style="border-right: 0; border-bottom: 0;">: <span t-esc="mkf_name"/></td>
+                                        </tr>
+                                    </table>
+                                </td>
+                            </tr>
+                        </table>
+
+                        <table class="mkf-grid" style="margin-top: 4px;">
+                            <tr>
+                                <td style="width: 20%;" class="fw-bold">DOKUMAN NO</td>
+                                <td style="width: 30%;"><span t-esc="mkf_name"/></td>
+                                <td style="width: 20%;" class="fw-bold">PARA BIRIMI</td>
+                                <td style="width: 30%;"><span t-esc="o.company_currency_id.name or ''"/></td>
+                            </tr>
+                            <tr>
+                                <td class="fw-bold">ISIN ADI</td>
+                                <td><span t-esc="o.origin or o.name or ''"/></td>
+                                <td class="fw-bold">MUSTERI ADI</td>
+                                <td><span t-esc="o.company_id.name or ''"/></td>
+                            </tr>
+                        </table>
+
+                        <table class="mkf-grid" style="margin-top: 6px;">
+                            <thead>
+                                <tr>
+                                    <th style="width: 18%;">Kalem</th>
+                                    <th style="width: 14%;">Ölçü Birimi</th>
+                                    <th t-foreach="vendors" t-as="vendor"><span t-esc="vendor.name"/></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="line_rows" t-as="row_key">
+                                    <t t-set="product_lines" t-value="alt_lines.filtered(lambda l: l.product_id.id == row_key[0] and round((l.purchase_qty_snapshot if l.has_purchase_snapshot else l.product_qty) or 0.0, 6) == row_key[1] and (l.product_uom_id.id or False) == row_key[2])"/>
+                                    <t t-set="product" t-value="product_lines[:1].product_id"/>
+                                    <td><span t-esc="product.display_name"/></td>
+                                    <td class="text-right">
+                                        <t t-set="qty_line" t-value="product_lines[:1]"/>
+                                        <t t-set="display_qty" t-value="qty_line and (qty_line.purchase_qty_snapshot if qty_line.has_purchase_snapshot else qty_line.product_qty) or 0.0"/>
+                                        <t t-set="display_uom" t-value="qty_line and qty_line.product_uom_id and qty_line.product_uom_id.name or ''"/>
+                                        <span t-esc="'{:,.3f}'.format(display_qty or 0.0).replace(',', 'X').replace('.', ',').replace('X', '.')"/>
+                                        <t t-if="display_uom">
+                                            <span t-esc="' ' + display_uom"/>
+                                        </t>
+                                    </td>
+                                    <td t-foreach="vendors" t-as="vendor" t-att-class="'text-right fw-bold' if (product_lines.filtered(lambda l: ((l.partner_id and l.partner_id == vendor) or (l.rfq_id and l.rfq_id.partner_id == vendor)) and l.id in selected_alt_lines.ids)) else 'text-right'">
+                                        <t t-set="vline" t-value="product_lines.filtered(lambda l: (l.partner_id and l.partner_id == vendor) or (l.rfq_id and l.rfq_id.partner_id == vendor))[:1]"/>
+                                        <t t-set="vline_po_line" t-value="vline and vline.purchase_order_line_id or False"/>
+                                        <t t-if="vline and not vline_po_line and vline.rfq_id">
+                                            <t t-set="vline_po_line" t-value="vline.rfq_id.order_line.filtered(lambda pol: not pol.display_type and pol.product_id == vline.product_id and round((pol.product_qty or 0.0), 6) == round((vline.purchase_qty_snapshot if vline.has_purchase_snapshot else vline.product_qty) or 0.0, 6) and pol.product_uom_id == vline.product_uom_id)[:1] or vline.rfq_id.order_line.filtered(lambda pol: not pol.display_type and pol.product_id == vline.product_id)[:1]"/>
+                                        </t>
+                                        <span t-if="vline_po_line and vline_po_line.price_unit_try is not False">
+                                            <span t-esc="'{:,.3f}'.format(vline_po_line.price_unit_try or 0.0).replace(',', 'X').replace('.', ',').replace('X', '.')"/>
+                                            <span t-esc="' ' + (vline_po_line.tl_currency_id and vline_po_line.tl_currency_id.name or 'TL')"/>
+                                        </span>
+                                        <span t-else="">-</span>
+                                    </td>
+                                </tr>
+                                <tr class="fw-bold">
+                                    <td colspan="2" class="text-right">KDV Hariç Toplam Maliyet</td>
+                                    <td t-foreach="vendors" t-as="vendor" class="text-right fw-bold">
+                                        <t t-set="vendor_total_alt" t-value="sum(alt_lines.filtered(lambda l: (l.partner_id and l.partner_id == vendor) or (l.rfq_id and l.rfq_id.partner_id == vendor)).mapped('price_subtotal'))"/>
+                                        <span t-esc="('%.3f %s' % ((vendor_total_alt or 0.0), o.currency_id.name or ''))"/>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td colspan="2" class="text-right">Teslim Süresi (Gün)</td>
+                                    <td t-foreach="vendors" t-as="vendor" class="text-right fw-bold">
+                                        <t t-set="vendor_line" t-value="alt_lines.filtered(lambda l: ((l.partner_id and l.partner_id == vendor) or (l.rfq_id and l.rfq_id.partner_id == vendor)))[:1]"/>
+                                        <t t-set="vendor_order" t-value="vendor_line and vendor_line.rfq_id or False"/>
+                                        <span t-esc="vendor_order.purchase_delivery_time_days if vendor_order and vendor_order.purchase_delivery_time_days not in (False, None) else ''"/>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td colspan="2" class="text-right">Ödeme Şekli</td>
+                                    <td t-foreach="vendors" t-as="vendor" class="text-right fw-bold"><span t-esc="o.purchase_payment_term_id.name or ''"/></td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <div class="sign-block">
+                            <table class="mkf-grid" style="margin-top: 6px;">
+                                <tr>
+                                    <td style="width: 50%;"><span class="fw-bold">Hazirlayan:</span> <span t-esc="o.user_id.name or ''"/></td>
+                                    <td style="width: 50%;"><span class="fw-bold">Onaylayan:</span> ....................................</td>
+                                </tr>
+                            </table>
+                        </div>
+
+                        <div style="margin-top: 6px; border-top: 1px solid #000; padding-top: 4px;">
+                            <span t-esc="o.company_id.partner_id.contact_address or ''"/>
+                        </div>
+                    </div>
+                </div>
+            </t>
+        </t>
+    </template>
+</odoo>

@@ -1,0 +1,17 @@
+# -*- coding: utf-8 -*-
+{'author': 'Coflow Teknoloji',
+ 'auto_install': False,
+ 'category': 'CloudHyper/Accounting',
+ 'data': ['security/ir.model.access.csv',
+          'views/res_config_settings_views.xml',
+          'views/res_currency_views.xml',
+          'views/service_cron_data.xml',
+          'views/currency_rate_live_dashboard_views.xml'],
+ 'depends': ['account'],
+ 'description': 'Import exchange rates from the Internet.\n',
+ 'installable': True,
+ 'license': 'LGPL-3',
+ 'live_test_url': 'https://coflow.com.tr',
+ 'name': 'CloudHyper Live Currency Exchange Rate',
+ 'version': '19.0.1.0.0',
+ 'website': 'https://coflow.com.tr'}

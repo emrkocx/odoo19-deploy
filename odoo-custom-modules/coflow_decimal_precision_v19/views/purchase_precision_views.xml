@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="purchase_order_line_compare_tree_precision_crm_sync" model="ir.ui.view">
+        <field name="name">purchase.order.line.compare.precision.crm.sync</field>
+        <field name="model">purchase.order.line</field>
+        <field name="inherit_id" ref="coflow_crm_rfq_products_v19.purchase_order_line_compare_tree_inherit_crm_sync"/>
+        <field name="priority" eval="11000"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='product_qty']" position="replace">
+                <field name="product_qty" widget="float" options="{'digits': [16, 0]}" readonly="1"/>
+            </xpath>
+            <xpath expr="//field[@name='price_unit_try']" position="replace">
+                <field name="price_unit_try" widget="grouped_float_input" options="{'digits': [16, 3]}" string="Birim Fiyat (TL)" readonly="1"/>
+            </xpath>
+            <xpath expr="//field[@name='price_subtotal_try']" position="replace">
+                <field name="price_subtotal_try" widget="grouped_float_input" options="{'digits': [16, 3]}" string="KDV Hariç Net Toplam (TL)" readonly="1"/>
+            </xpath>
+            <xpath expr="//field[@name='price_total_try']" position="replace">
+                <field name="price_total_try" widget="grouped_float_input" options="{'digits': [16, 3]}" string="KDV Dahil Toplam (TL)" readonly="1"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="purchase_order_line_compare_tree_precision_try" model="ir.ui.view">
+        <field name="name">purchase.order.line.compare.precision.try</field>
+        <field name="model">purchase.order.line</field>
+        <field name="inherit_id" ref="coflow_crm_rfq_products_v19.purchase_order_line_compare_tree_try"/>
+        <field name="priority" eval="11010"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='product_qty']" position="replace">
+                <field name="product_qty" widget="float" options="{'digits': [16, 0]}" readonly="1"/>
+            </xpath>
+            <xpath expr="//field[@name='price_unit_try']" position="replace">
+                <field name="price_unit_try" widget="grouped_float_input" options="{'digits': [16, 3]}" string="Birim Fiyat (TL)" readonly="1"/>
+            </xpath>
+            <xpath expr="//field[@name='price_subtotal_try']" position="replace">
+                <field name="price_subtotal_try" widget="grouped_float_input" options="{'digits': [16, 3]}" string="KDV Hariç Net Toplam (TL)" readonly="1"/>
+            </xpath>
+            <xpath expr="//field[@name='price_total_try']" position="replace">
+                <field name="price_total_try" widget="grouped_float_input" options="{'digits': [16, 3]}" string="KDV Dahil Toplam (TL)" readonly="1"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="purchase_history_tree_precision_try" model="ir.ui.view">
+        <field name="name">purchase.history.list.precision.try</field>
+        <field name="model">purchase.order.line</field>
+        <field name="inherit_id" ref="coflow_crm_rfq_products_v19.purchase_history_tree_inherit_unit_price_sort"/>
+        <field name="priority" eval="11020"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='product_uom_qty']" position="replace">
+                <field name="product_uom_qty" widget="float" options="{'digits': [16, 0]}" string="Quantity"/>
+            </xpath>
+            <xpath expr="//field[@name='price_unit_product_uom_try']" position="replace">
+                <field name="price_unit_product_uom_try" widget="grouped_float_input" options="{'digits': [16, 3]}" string="Birim Fiyat (TL)"/>
+            </xpath>
+            <xpath expr="//field[@name='price_subtotal_try']" position="replace">
+                <field name="price_subtotal_try" widget="grouped_float_input" options="{'digits': [16, 3]}" string="Vergisiz Toplam (TL)"/>
+            </xpath>
+            <xpath expr="//field[@name='price_total_try']" position="replace">
+                <field name="price_total_try" widget="grouped_float_input" options="{'digits': [16, 3]}" string="Toplam (TL)" optional="show"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

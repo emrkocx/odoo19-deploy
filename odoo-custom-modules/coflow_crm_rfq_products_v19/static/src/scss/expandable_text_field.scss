@@ -1,0 +1,68 @@
+.coflow-expandable-text {
+    --coflow-line-height: 1.35;
+
+    display: block;
+    width: 100%;
+    line-height: var(--coflow-line-height);
+    white-space: pre-wrap;
+    word-break: break-word;
+    cursor: pointer;
+}
+
+.coflow-expandable-text.is-collapsed {
+    display: -webkit-box;
+    max-height: calc(4 * 1em * var(--coflow-line-height));
+    overflow: hidden;
+    text-overflow: ellipsis;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 4;
+}
+
+.coflow-expandable-text.is-expanded {
+    max-height: none;
+}
+
+.coflow-expandable-textarea {
+    display: block;
+    width: 100%;
+    min-height: calc(4 * 1.35em + 1rem);
+    max-height: calc(4 * 1.35em + 1rem);
+    height: calc(4 * 1.35em + 1rem);
+    overflow-y: auto;
+    resize: none;
+}
+
+.coflow-expandable-text-editor {
+    width: 100%;
+}
+
+.o_list_renderer .coflow-expandable-text,
+.o_kanban_renderer .coflow-expandable-text {
+    min-width: 12rem;
+}
+
+.o_list_renderer td.coflow-alt-description-field {
+    max-width: 18rem;
+    width: 18rem;
+    min-width: 18rem;
+    vertical-align: top;
+}
+
+.o_list_renderer td.coflow-alt-description-field .coflow-alt-description-text {
+    display: -webkit-box;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: pre-wrap;
+    word-break: break-word;
+    cursor: pointer;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 4;
+    line-height: 1.35;
+    max-height: calc(4 * 1em * 1.35);
+}
+
+.o_list_renderer td.coflow-alt-description-field.is-expanded .coflow-alt-description-text {
+    display: block;
+    max-height: none;
+    overflow: visible;
+}

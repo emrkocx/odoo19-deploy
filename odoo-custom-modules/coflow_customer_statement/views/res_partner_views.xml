@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Partner Form Inherit - Add Smart Button -->
+    <record id="view_partner_form_inherit_statement" model="ir.ui.view">
+        <field name="name">res.partner.form.inherit.customer.statement</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_open_customer_statement"
+                        type="object"
+                        class="oe_stat_button"
+                        icon="fa-file-text-o"
+                        invisible="customer_rank == 0"
+                        groups="coflow_customer_statement.group_customer_statement_user">
+                    <span>Müşteri Ekstresi</span>
+                </button>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Partner Model Extension -->
+    <record id="model_res_partner" model="ir.model">
+        <field name="model">res.partner</field>
+    </record>
+</odoo>

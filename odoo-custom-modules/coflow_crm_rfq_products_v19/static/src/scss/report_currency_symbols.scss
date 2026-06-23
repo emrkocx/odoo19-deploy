@@ -1,0 +1,22 @@
+@font-face {
+    font-family: 'CoflowReportCurrency';
+    src: url('/web/static/fonts/google/Open_Sans/Open_Sans-Regular.ttf') format('truetype');
+    font-weight: 400;
+    font-style: normal;
+}
+
+@font-face {
+    font-family: 'CoflowReportCurrency';
+    src: url('/web/static/fonts/google/Open_Sans/Open_Sans-Bold.ttf') format('truetype');
+    font-weight: 700;
+    font-style: normal;
+}
+
+.o_report_layout .currency-symbol,
+.o_report_layout .currency-value,
+.o_report_layout .oe_currency_value,
+.o_report_layout .o_currency_value,
+.o_report_layout [data-oe-type='monetary'] {
+    font-family: 'CoflowReportCurrency', 'DejaVu Sans', 'Open Sans', 'Arial Unicode MS', sans-serif !important;
+    font-variant-ligatures: none;
+}

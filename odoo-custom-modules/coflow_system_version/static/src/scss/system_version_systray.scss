@@ -1,0 +1,32 @@
+.o_navbar .o_coflow_system_version_systray {
+    margin-inline-end: 0.5rem;
+}
+
+.o_navbar .o_coflow_system_version_badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.15rem 0.45rem;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--o-navbar-entry-color, #fff);
+    font-size: 11px;
+    line-height: 1.1;
+    white-space: nowrap;
+}
+
+.o_navbar .o_coflow_system_version_label {
+    opacity: 0.8;
+    font-weight: 500;
+}
+
+.o_navbar .o_coflow_system_version_value {
+    font-weight: 700;
+}
+
+@media (max-width: 992px) {
+    .o_navbar .o_coflow_system_version_label {
+        display: none;
+    }
+}

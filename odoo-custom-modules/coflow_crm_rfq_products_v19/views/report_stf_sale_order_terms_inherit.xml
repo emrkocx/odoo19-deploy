@@ -1,0 +1,14 @@
+<odoo>
+    <record id="report_stf_sale_order_delivery_installation_notes_inherit" model="ir.ui.view">
+        <field name="name">report_stf_sale_order_delivery_installation_notes_inherit</field>
+        <field name="model">ir.actions.report</field>
+        <field name="inherit_id" ref="coflow_crm_rfq_products_v19.report_stf_sale_order"/>
+        <field name="arch" type="xml">
+            <xpath expr="//table[contains(@class, 'terms-table')]/tbody/tr[td[2][contains(normalize-space(.), 'NAKLİYE DURUMU')]]/td[3]" position="replace">
+                <td class="terms-value">
+                    <span t-esc="('Nakliye Dahildir' if o.sale_transportation_included else 'Nakliye Dahil Değildir')"/>
+                </td>
+            </xpath>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,224 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="sale_order_list_crm_stage_label" model="ir.ui.view">
+        <field name="name">sale.order.list.crm.stage.label</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.sale_order_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='partner_id']" position="after">
+                <field name="crm_stage_label" string="Etiket" widget="badge"
+                    decoration-success="crm_stage_label in ('won', 'completed', 'invoice')"
+                    decoration-danger="crm_stage_label == 'lost'"
+                    optional="hide"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="sale_order_form_hide_delivery_button_on_cancel" model="ir.ui.view">
+        <field name="name">sale.order.form.hide.delivery.button.on.cancel</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale_stock.view_order_form_inherit_sale_stock"/>
+        <field name="arch" type="xml">
+            <xpath expr="//button[@name='action_view_delivery']" position="attributes">
+                <attribute name="invisible">delivery_count == 0 or state == 'cancel'</attribute>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="sale_order_form_manager_approval" model="ir.ui.view">
+        <field name="name">sale.order.form.manager.approval</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='order_lines']" position="attributes">
+                <attribute name="string">Ürünler</attribute>
+            </xpath>
+            <xpath expr="//button[@name='sale.action_report_saleorder']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//button[@name='action_update_prices']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <!-- Sipariş Onayla: sadece yönetici onayı verilmişse göster (draft) -->
+            <xpath expr="//button[@name='action_confirm'][@data-hotkey='q'][not(@id)]" position="attributes">
+                <attribute name="invisible">state != 'draft' or not x_manager_approved</attribute>
+            </xpath>
+            <!-- Sipariş Onayla: sadece yönetici onayı verilmişse göster (sent) -->
+            <xpath expr="//button[@id='action_confirm']" position="attributes">
+                <attribute name="invisible">state != 'sent' or not x_manager_approved</attribute>
+            </xpath>
+            <xpath expr="//field[@name='order_line']/list/field[@name='product_template_id']" position="after">
+                <field name="tsf_description" string="Açıklama" optional="show"/>
+            </xpath>
+            <xpath expr="//field[@name='order_line']/list/field[@name='product_template_id']" position="attributes">
+                <attribute name="widget">sol_product_code_name_many2one</attribute>
+            </xpath>
+            <xpath expr="//field[@name='order_line']/list/field[@name='name']" position="attributes">
+                <attribute name="optional">hide</attribute>
+            </xpath>
+            <xpath expr="//field[@name='order_line']/list/field[@name='product_uom_qty']" position="replace">
+                <field name="product_uom_qty"
+                       widget="float"
+                       options="{'digits': [16, 0]}"
+                       decoration-info="(not display_type and invoice_status == 'to invoice')"
+                       decoration-bf="(not display_type and invoice_status == 'to invoice')"
+                       readonly="is_downpayment"/>
+            </xpath>
+            <xpath expr="//field[@name='order_line']/list/field[@name='product_uom_qty']" position="after">
+                <field name="product_uom_id" string="Birim"/>
+            </xpath>
+            <xpath expr="//field[@name='order_line']/list/field[@name='price_unit']" position="replace">
+                <field name="price_unit" widget="grouped_float_input" string="Birim Fiyat" options="{'digits': [16, 3]}"/>
+            </xpath>
+            <xpath expr="//field[@name='order_line']/list/field[@name='price_unit']" position="after">
+                <field name="discount" string="İndirim %" options="{'digits': [16, 2]}" optional="show"/>
+            </xpath>
+            <xpath expr="//field[@name='order_line']/list/field[@name='discount']" position="after">
+                <field name="discounted_line_price_unit"
+                       string="Birim Fiyat&#10;İndirimli"
+                       widget="monetary_after"
+                       class="o_monetary_after_fix"
+                       options="{'digits': [16, 3]}"
+                       readonly="1"
+                       optional="show"/>
+            </xpath>
+            <xpath expr="//field[@name='order_line']/list/field[@name='price_unit']" position="after">
+                <field name="line_currency_id" string="Para Birimi" readonly="1"/>
+            </xpath>
+            <xpath expr="//field[@name='order_line']/list/field[@name='price_subtotal']" position="replace">
+                <field name="line_price_subtotal"
+                       string="Vergi Hariç Tutar"
+                       widget="monetary_after"
+                       class="o_monetary_after_fix"
+                       options="{'digits': [16, 3]}"
+                       column_invisible="parent.company_price_include == 'tax_included'"
+                       invisible="is_downpayment"/>
+            </xpath>
+            <xpath expr="//field[@name='order_line']/list/field[@name='price_total'][1]" position="attributes">
+                <attribute name="widget">monetary_after</attribute>
+                <attribute name="class">o_monetary_after_fix</attribute>
+                <attribute name="options">{'digits': [16, 3]}</attribute>
+            </xpath>
+            <xpath expr="//field[@name='order_line']/list/field[@name='price_total'][2]" position="attributes">
+                <attribute name="widget">monetary_after</attribute>
+                <attribute name="class">o_monetary_after_fix</attribute>
+                <attribute name="options">{'digits': [16, 3]}</attribute>
+            </xpath>
+            <xpath expr="//field[@name='order_line']/list/field[@name='price_subtotal'][last()]" position="replace">
+                <field name="price_subtotal"
+                       string="Vergi Hariç Net Tutar"
+                       widget="monetary_after"
+                       class="o_monetary_after_fix"
+                       options="{'digits': [16, 3]}"
+                       column_invisible="parent.company_price_include == 'tax_excluded'"
+                       invisible="is_downpayment"
+                       optional="hide"/>
+            </xpath>
+            <xpath expr="//field[@name='order_line']/list/field[@name='tax_ids']" position="attributes">
+                <attribute name="string">KDV Oranı</attribute>
+            </xpath>
+            <xpath expr="//field[@name='order_line']/form//field[@name='name']" position="after">
+                <field name="tsf_description" widget="text"/>
+            </xpath>
+            <xpath expr="//field[@name='order_line']/form//field[@name='product_uom_qty']" position="replace">
+                <field name="product_uom_qty" widget="float" options="{'digits': [16, 0]}"/>
+            </xpath>
+            <xpath expr="//field[@name='order_line']/form//field[@name='price_unit']" position="replace">
+                <field name="price_unit" widget="grouped_float_input" options="{'digits': [16, 3]}"/>
+            </xpath>
+            <xpath expr="//field[@name='order_line']/form//field[@name='price_unit']" position="after">
+                <field name="line_currency_id" string="Para Birimi" readonly="1"/>
+            </xpath>
+            <xpath expr="//field[@name='order_line']/form//t[@groups='sale.group_discount_per_so_line']" position="replace">
+                <label for="discount"/>
+                <div name="discount">
+                    <field name="discount" class="oe_inline"/> %
+                </div>
+            </xpath>
+            <xpath expr="//field[@name='order_line']/kanban/field[@name='currency_id']" position="after">
+                <field name="line_currency_id"/>
+                <field name="line_price_unit"/>
+                <field name="line_price_subtotal"/>
+            </xpath>
+            <xpath expr="//field[@name='order_line']/kanban//field[@name='price_subtotal']" position="replace">
+                <field name="line_price_subtotal" class="fw-bolder float-end pe-1" widget="monetary_after" options="{'digits': [16, 3]}"/>
+            </xpath>
+            <xpath expr="//field[@name='order_line']/kanban//field[@name='price_unit']" position="replace">
+                <field name="line_price_unit" widget="monetary_after" options="{'digits': [16, 3]}"/>
+            </xpath>
+            <xpath expr="//field[@name='order_line']/kanban//field[@name='product_uom_qty']" position="replace">
+                <field name="product_uom_qty" widget="float" options="{'digits': [16, 0]}"/>
+            </xpath>
+            <xpath expr="//field[@name='tax_totals']" position="replace">
+                <field name="sale_totals_summary_html" widget="html" nolabel="1" readonly="1"/>
+            </xpath>
+            <xpath expr="//notebook" position="inside">
+                <page string="Satış Şartları"
+                      name="crm_sale_terms"
+                      groups="sales_team.group_sale_salesman,sales_team.group_sale_manager,base.group_system">
+                    <group col="2">
+                        <group string="Ödeme">
+                            <field name="sale_payment_term_id"/>
+                            <field name="sale_advance_rate"/>
+                        </group>
+                        <group string="Teslimat">
+                            <field name="sale_delivery_time_days"/>
+                            <field name="sale_delivery_method"/>
+                            <field name="sale_delivery_location"/>
+                            <field name="sale_transportation_included"/>
+                            <field name="sale_installation_required"/>
+                        </group>
+                        <group string="Finansal">
+                            <field name="sale_vat_included"/>
+                        </group>
+                        <group string="Özel Şartlar">
+                            <field name="sale_special_order_terms" widget="text" nolabel="1"/>
+                            <field name="sale_terms"
+                                   widget="text"
+                                   nolabel="1"
+                                   placeholder="Satış şartlarını giriniz..."/>
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_open_currency_rates_popup"
+                        type="object"
+                        class="oe_stat_button"
+                        icon="fa-line-chart">
+                    <div class="o_stat_info">
+                        <span class="o_stat_text">Canlı Kurlar</span>
+                    </div>
+                </button>
+            </xpath>
+            <xpath expr="//header" position="inside">
+                <button name="%(coflow_crm_rfq_products_v19.action_report_stf_sale_order)d"
+                        type="action"
+                        string="STF Yazdır"
+                        class="btn-secondary"
+                        groups="sales_team.group_sale_salesman,sales_team.group_sale_manager,coflow_crm_rfq_products_v19.group_crm_full_access,coflow_crm_rfq_products_v19.group_crm_extended_user"/>
+                <button name="action_request_manager_approval"
+                        type="object"
+                        string="Yönetici Onayına Gönder"
+                        class="btn-primary"
+                        groups="sales_team.group_sale_salesman,sales_team.group_sale_manager"
+                        invisible="x_manager_approved"/>
+                <button name="action_manager_approve"
+                        type="object"
+                        string="Yönetici Onayla"
+                        class="btn-primary"
+                        groups="coflow_crm_rfq_products_v19.group_crm_full_access"
+                        invisible="not x_requires_manager_approval or x_manager_approved"/>
+            </xpath>
+            <xpath expr="//sheet" position="inside">
+                <group invisible="1">
+                    <field name="x_requires_manager_approval"/>
+                    <field name="x_manager_approved"/>
+                    <field name="amount_discount_total"/>
+                    <field name="amount_untaxed_net"/>
+                    <field name="has_discount_total"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+</odoo>

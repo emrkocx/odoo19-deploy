@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_purchase_order_mkf_custom" model="ir.actions.report">
+        <field name="name">MKF Yazdir</field>
+        <field name="model">purchase.order</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">coflow_crm_rfq_products_v19.mkf_template_custom</field>
+        <field name="report_file">coflow_crm_rfq_products_v19.mkf_template_custom</field>
+        <field name="paperformat_id" ref="coflow_crm_rfq_products_v19.paperformat_purchase_order_mkf"/>
+        <field name="print_report_name">'%s' % (object._get_mkf_reference_name() or '')</field>
+        <field name="attachment">'%s.pdf' % (object._get_mkf_reference_name() or ('MKF-%s' % object.id))</field>
+    </record>
+</odoo>

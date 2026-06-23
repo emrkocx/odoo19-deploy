@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Menu Item under Accounting > Reporting -->
+    <menuitem
+        id="menu_customer_statement"
+        name="Müşteri Ekstresi"
+        parent="account.menu_finance_reports"
+        action="action_customer_statement_wizard"
+        sequence="50"
+        groups="coflow_customer_statement.group_customer_statement_user"/>
+</odoo>

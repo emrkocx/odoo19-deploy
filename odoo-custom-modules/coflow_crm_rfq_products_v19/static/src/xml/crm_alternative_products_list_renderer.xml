@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="coflow_crm_rfq_products_v19.ListRenderer.RecordRow.Selection"
+       t-inherit="web.ListRenderer.RecordRow"
+       t-inherit-mode="extension">
+        <xpath expr="//td[hasclass('o_list_record_selector')]/CheckBox" position="replace">
+            <CheckBox
+                disabled="!_canSelectRecord"
+                value="isCrmAlternativeProductsList ? record.data.is_selected : record.selected"
+                onChange.alike="() => this.toggleRecordSelection(record)"
+            />
+        </xpath>
+    </t>
+</templates>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="coflow_system_version.SystemVersionSystray">
+        <div class="o_coflow_system_version_systray d-flex align-items-center">
+            <span class="o_coflow_system_version_badge" t-att-title="'Sistem Versiyonu: ' + this.version">
+                <span class="o_coflow_system_version_label">Sistem Versiyonu:</span>
+                <span class="o_coflow_system_version_value" t-esc="this.version"/>
+            </span>
+        </div>
+    </t>
+</templates>

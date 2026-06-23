@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="crm_lead_view_form_split_panel" model="ir.ui.view">
+        <field name="name">crm.lead.form.split.panel</field>
+        <field name="model">crm.lead</field>
+        <field name="inherit_id" ref="crm.crm_lead_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet/notebook" position="before">
+                <div class="o_crm_lead_split_root">
+                    <div class="crm_split_left">
+                        <div class="crm_split_title">Kart Bilgileri</div>
+                        <group>
+                            <xpath expr="//sheet/group/group[@name='lead_partner']" position="move"/>
+                            <xpath expr="//sheet/group/group[@name='opportunity_partner']" position="move"/>
+                            <xpath expr="//sheet/group/group[@name='lead_info']" position="move"/>
+                        </group>
+                    </div>
+                    <div class="crm_split_handle" role="separator" aria-orientation="vertical" tabindex="0"/>
+                    <div class="crm_split_right">
+                        <div class="crm_split_title">Notlar</div>
+                        <group>
+                            <xpath expr="//sheet/notebook/page[@name='internal_notes']/field[@name='description']" position="move"/>
+                        </group>
+                    </div>
+                </div>
+            </xpath>
+
+            <xpath expr="//sheet/notebook/page[@name='internal_notes']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+        </field>
+    </record>
+</odoo>
+

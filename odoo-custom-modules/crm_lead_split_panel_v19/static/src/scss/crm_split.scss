@@ -1,0 +1,73 @@
+.o_lead_opportunity_form .o_crm_lead_split_root {
+    --crm-split-left-width: 62%;
+    display: grid;
+    grid-template-columns: minmax(300px, var(--crm-split-left-width)) 8px minmax(300px, 1fr);
+    gap: 0;
+    align-items: stretch;
+    width: 100%;
+    margin: 12px 0 16px;
+
+    .crm_split_left,
+    .crm_split_right {
+        min-width: 0;
+        overflow: auto;
+        padding: 12px;
+        border: 1px solid var(--border-color, #d8dadd);
+        background: var(--o-view-background-color, #fff);
+    }
+
+    .crm_split_left {
+        border-right: 0;
+        border-radius: 6px 0 0 6px;
+    }
+
+    .crm_split_right {
+        border-left: 0;
+        border-radius: 0 6px 6px 0;
+    }
+
+    .crm_split_title {
+        font-weight: 600;
+        margin-bottom: 8px;
+    }
+
+    .crm_split_handle {
+        background: linear-gradient(
+            to right,
+            var(--border-color, #d8dadd) 0,
+            var(--border-color, #d8dadd) 1px,
+            transparent 1px,
+            transparent 7px,
+            var(--border-color, #d8dadd) 7px,
+            var(--border-color, #d8dadd) 8px
+        );
+        cursor: col-resize;
+        user-select: none;
+        touch-action: none;
+    }
+}
+
+body.o_crm_split_dragging {
+    cursor: col-resize !important;
+}
+
+@media (max-width: 992px) {
+    .o_lead_opportunity_form .o_crm_lead_split_root {
+        display: block;
+
+        .crm_split_left,
+        .crm_split_right {
+            border: 1px solid var(--border-color, #d8dadd);
+            border-radius: 6px;
+        }
+
+        .crm_split_left {
+            margin-bottom: 12px;
+        }
+
+        .crm_split_handle {
+            display: none;
+        }
+    }
+}
+
