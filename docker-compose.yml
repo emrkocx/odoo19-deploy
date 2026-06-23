@@ -16,12 +16,6 @@ services:
       LIST_DB: ${LIST_DB:-True}
     volumes:
       - odoo-data:/opt/odoo/.local/share/Odoo
-    networks:
-      - dokploy-network
 
 volumes:
   odoo-data:
-
-networks:
-  dokploy-network:
-    external: true
