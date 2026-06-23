@@ -1,1 +1,21 @@
+services:
+  odoo:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: odoo19-app
+    restart: unless-stopped
+    ports:
+      - "7000:8069"
+    volumes:
+      - odoo-data:/var/lib/odoo
+    environment:
+      DB_HOST: ${DB_HOST}
+      DB_PORT: ${DB_PORT:-5432}
+      DB_NAME: ${DB_NAME:-test}
+      DB_USER: ${DB_USER:-odoo}
+      DB_PASSWORD: ${DB_PASSWORD}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
 
+volumes:
+  odoo-data:
