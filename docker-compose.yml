@@ -6,6 +6,8 @@ services:
     restart: unless-stopped
     ports:
       - "8070:8069"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     environment:
       DB_HOST: ${DB_HOST}
       DB_PORT: ${DB_PORT:-5432}
